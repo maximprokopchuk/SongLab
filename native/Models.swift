@@ -131,6 +131,26 @@ struct ScoreDocument: Codable {
     var score: Score?
     var project: Project
 }
+struct PracticePart: Codable, Identifiable {
+    var stem: String
+    var notes: [NoteEvent]
+    var tuning: [Int]
+    var capo: Int
+    var max_fret: Int
+    var ready: Bool
+    var full: Bool
+    var semitones: Int?
+    var start: Double?
+    var end: Double?
+    var id: String { stem }
+    var stringed: Bool { stem == "guitar" || stem == "bass" }
+    var score: Score { Score(stem:stem,notes:notes,tuning:tuning,capo:capo,max_fret:max_fret,semitones:semitones,start:start,end:end,draft:true) }
+}
+struct PracticeDocument: Codable {
+    var id: String
+    var project: Project
+    var parts: [PracticePart]
+}
 struct TuningChoice: Identifiable {
     var id: String
     var name: String

@@ -45,3 +45,7 @@ jobs:
         run: |
           swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/ScorePDF.swift tests/NativeScoreTests.swift -o /tmp/SongLabScoreTests
           /tmp/SongLabScoreTests
+      - name: Native adaptive tab player checks without GUI
+        run: |
+          swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/PracticeLayout.swift native/PracticeCanvas.swift native/ScoreGlyphs.swift tests/NativePracticeTests.swift -o /tmp/SongLabPracticeTests
+          /tmp/SongLabPracticeTests

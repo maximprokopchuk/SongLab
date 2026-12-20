@@ -23,6 +23,7 @@ final class AppModel: ObservableObject {
     @Published var pendingSpeed = 100.0
     @Published var score: Score?
     @Published var engraving: EngravedScore?
+    @Published var practice: PracticeDocument?
     @Published var scoreStem = "all"
     @Published var tuningID = "standard"
     @Published var capo = 0
@@ -41,7 +42,8 @@ final class AppModel: ObservableObject {
     private var resumeAfterSeek = false
     private var settingsKey = ""
 
-    init() {
+    init(preview: PracticeDocument? = nil) {
+        if let preview { practice=preview; project=preview.project; projects=[preview.project]; selectedID=preview.project.id; ready=true; tab="score"; message="Готово"; return }
         bridge.onReady = { [weak self] in self?.ready = true; self?.message = "Готово"; self?.refreshProjects(selectFirst: true) }
         bridge.onProgress = { [weak self] id, progress, text in
             guard let self, self.currentJob == id else { return }
@@ -83,7 +85,7 @@ final class AppModel: ObservableObject {
     }
     func useProject(_ value: Project, reloadAudio: Bool = true) {
         let changedProject = project?.id != value.id
-        if changedProject { player.stop(); position = 0; playing = false; original = false; solo.removeAll(); score = nil; engraving = nil; notesDirty = false; scoreStem = "all" }
+        if changedProject { player.stop(); position = 0; playing = false; original = false; solo.removeAll(); score = nil; engraving = nil; practice=nil; notesDirty = false; scoreStem = "all" }
         project = value; selectedID = value.id
         let key = "\(value.id):\(value.settings.semitones):\(value.settings.tempo)"
         if settingsKey != key { settingsKey = key; pendingPitch = value.settings.semitones; pendingSpeed = value.settings.tempo*100 }
@@ -187,15 +189,30 @@ final class AppModel: ObservableObject {
         p.title = title; p.analysis.bpm = bpm; p.analysis.root = root; p.analysis.mode = mode
         p.analysis.key = names[root]+(mode == "minor" ? " minor" : " major"); p.analysis.estimated = false
         project = p; saveSettings(["title":title,"bpm":bpm,"root":root,"mode":mode,"key":p.analysis.key!]); refreshProjects()
+        if tab == "score" { loadScore() }
     }
     func loadScore() {
         guard let p = project else { return }
         if notesDirty || busy { return }
-        score = nil; engraving = nil
+        score = nil; engraving = nil; practice=nil
         guard !p.transcriptions.isEmpty else { return }
-        task("score_document", ["project_id":p.id,"stem":scoreStem]) { [weak self] value in
-            try self?.useScoreDocument(value)
+        task("practice_document", ["project_id":p.id]) { [weak self] value in
+            try self?.usePracticeDocument(value)
         }
+    }
+    func usePracticeDocument(_ value: Any) throws {
+        let document=try decode(PracticeDocument.self,value)
+        practice=document; project=document.project; engraving=nil; notesDirty=false
+        selectPracticePart()
+    }
+    func selectPracticePart() {
+        guard !notesDirty else { return }
+        score=practice?.parts.first(where: { $0.stem == scoreStem && $0.ready })?.score
+        syncTuning()
+    }
+    func editPracticeNote(_ stem: String, _ id: String) {
+        guard !notesDirty || score?.stem == stem else { error="Сохраните правки перед сменой партии"; return }
+        player.pause(); playing=false; scoreStem=stem; selectPracticePart(); selectedNote=id; editorExpanded=true
     }
     func useScoreDocument(_ value: Any) throws {
         let document = try decode(ScoreDocument.self, value)
@@ -214,8 +231,8 @@ final class AppModel: ObservableObject {
         if scoreStem == "guitar" { batchTuningID = tuningID; batchCapo = capo }
         scoreStem = "all"
         let guitarTuning = tunings.first(where: { $0.id == batchTuningID })?.notes ?? tunings[0].notes
-        task("transcribe_all", ["project_id":p.id,"selected":"all","replace":replace,"sensitivity":sensitivity,
-                                "tuning":guitarTuning,"capo":batchCapo]) { [weak self] value in try self?.useScoreDocument(value) }
+        task("transcribe_all", ["project_id":p.id,"selected":"all","replace":replace,"sensitivity":sensitivity,"presentation":"practice",
+                                "tuning":guitarTuning,"capo":batchCapo]) { [weak self] value in try self?.usePracticeDocument(value) }
     }
     func syncTuning() { guard let score else { return }; capo = score.capo; if let choice = tunings.first(where: { $0.notes == score.tuning }) { tuningID = choice.id } }
     func transcribe() {
@@ -279,7 +296,7 @@ final class AppModel: ObservableObject {
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         task("delete", ["project_id":id]) { [weak self] _ in
             guard let self else { return }
-            if self.project?.id == id { self.player.stop(); self.project = nil; self.selectedID = nil; self.score = nil; self.engraving = nil; self.position = 0; self.playing = false; self.notesDirty = false }
+            if self.project?.id == id { self.player.stop(); self.project = nil; self.selectedID = nil; self.score = nil; self.engraving = nil; self.practice=nil; self.position = 0; self.playing = false; self.notesDirty = false }
         }
     }
     func exportMix(_ format: String, loopOnly: Bool) {
@@ -294,7 +311,7 @@ final class AppModel: ObservableObject {
     }
     func exportScore(_ format: String) {
         guard !notesDirty else { error = "Сохраните правки перед экспортом"; return }
-        guard let p = project, engraving != nil else { return }
+        guard let p = project, practice != nil else { return }
         task("export_notation", ["project_id":p.id,"stem":scoreStem,"format":format]) { [weak self] value in
             if let data = value as? [String:Any], let path = data["path"] as? String { self?.saveFile(URL(fileURLWithPath:path)) }
         }
@@ -312,7 +329,16 @@ final class AppModel: ObservableObject {
         } catch { try? FileManager.default.removeItem(at:temporary); self.error = "Не удалось сохранить файл: \(error.localizedDescription)" }
     }
     func printScore() {
-        guard !notesDirty, let engraving, let p = project else { return }
+        prepareEngraving { [weak self] in self?.printPreparedScore() }
+    }
+    private func prepareEngraving(_ completion: @escaping ()->Void) {
+        guard !notesDirty, let p=project, practice != nil else { error="Сохраните правки перед экспортом"; return }
+        task("score_document",["project_id":p.id,"stem":scoreStem]) { [weak self] value in
+            self?.engraving=try decode(ScoreDocument.self,value).engraving; completion()
+        }
+    }
+    private func printPreparedScore() {
+        guard let engraving,let p=project else { return }
         let view = EngravedPrintView(document:engraving,title:p.title)
         let info = NSPrintInfo.shared.copy() as! NSPrintInfo
         info.horizontalPagination = .fit; info.verticalPagination = .clip
@@ -320,7 +346,10 @@ final class AppModel: ObservableObject {
         NSPrintOperation(view:view,printInfo:info).run()
     }
     func exportPDF() {
-        guard !notesDirty, let engraving, let p = project else { return }
+        prepareEngraving { [weak self] in self?.savePreparedPDF() }
+    }
+    private func savePreparedPDF() {
+        guard let engraving, let p=project else { return }
         let panel = NSSavePanel(); panel.nameFieldStringValue = "\(p.title).pdf"; panel.allowedContentTypes = [.pdf]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try ScorePDF.write(engraving,title:p.title,to:url) } catch { self.error = error.localizedDescription }

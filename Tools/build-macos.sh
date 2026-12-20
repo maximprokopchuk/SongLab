@@ -3,7 +3,7 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="${SONGLAB_BUILD_DIR:-$TASK_ROOT/Build}"
 DIST_DIR="${SONGLAB_DIST_DIR:-$TASK_ROOT/Installers}"
-VERSION="0.1.0-beta.2"
+VERSION="0.1.0-beta.3"
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 if [ "$(uname -m)" != "arm64" ]; then
   echo "This release targets Apple Silicon. Build it on an arm64 Mac." >&2

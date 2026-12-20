@@ -62,6 +62,10 @@ try:
     assert document["engraving"]["pages"][-1]["last_bar"] == document["engraving"]["bars"]
     assert all(Path(page["path"]).read_bytes().startswith(b"\x89PNG") for page in document["engraving"]["pages"])
     print("Bundled full-song batch, 6-part engraving and PNG pages: verified", flush=True)
+    practice = request("practice_document", {"project_id":pid})
+    assert len(practice["parts"]) == 6 and all(p["ready"] for p in practice["parts"])
+    assert "pages" not in practice and any(p["notes"] for p in practice["parts"])
+    print("Bundled native player event document: verified", flush=True)
     score = request("transcribe", {"project_id": pid, "stem": "guitar", "end": 4})
     assert score["notes"], score
     print("Bundled Basic Pitch:", len(score["notes"]), "notes", flush=True)

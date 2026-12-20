@@ -66,16 +66,27 @@ struct MainView: View {
                     }.padding(14).background(accent.opacity(0.09))
                 }
                 if let p = model.project {
-                    ScrollViewReader { scoreProxy in
+                    if model.tab == "score" {
+                        HStack(spacing:14) {
+                            VStack(alignment:.leading,spacing:4) {
+                                Text(p.title).font(.system(size:18,weight:.semibold)).lineLimit(1)
+                                HStack(spacing:9) {
+                                    Button(p.keyName()) { showMetadata=true }.buttonStyle(.plain)
+                                    Text("\(Int(((p.analysis.bpm ?? 120)*p.settings.tempo).rounded())) BPM")
+                                    Text(clockText(p.duration))
+                                }.font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength:12)
+                            workspacePicker
+                        }.padding(.horizontal,18).padding(.vertical,12)
+                        Divider()
+                        NativeScorePanel(model:model).frame(maxWidth:.infinity,maxHeight:.infinity)
+                    } else {
                     ScrollView {
                         VStack(alignment:.leading,spacing:22) {
                             songHeader(p)
-                            Picker("Рабочая область",selection:$model.tab) {
-                                Text("Микшер").tag("mixer"); Text("Ноты и табы").tag("score")
-                            }.pickerStyle(.segmented).frame(width:285)
-                                .onChange(of:model.tab) { _,tab in if tab == "score" { model.loadScore() } }
-                            if model.tab == "mixer" { mixerPanel(p) }
-                            else { NativeScorePanel(model:model,scrollProxy:scoreProxy) }
+                            workspacePicker
+                            mixerPanel(p)
                         }.padding(26)
                     }
                     }
@@ -93,6 +104,7 @@ struct MainView: View {
             }
         }
         .onChange(of:model.selectedID) { _,value in model.select(value) }
+        .onChange(of:model.tab) { _,tab in if tab == "score" { model.loadScore() } }
         .sheet(isPresented:$model.showImport) { ImportSheet(model:model) }
         .sheet(isPresented:$showExport) { ExportSheet(model:model,isPresented:$showExport) }
         .sheet(isPresented:$showMetadata) { if let p = model.project { MetadataSheet(model:model,project:p,isPresented:$showMetadata) } }
@@ -110,6 +122,11 @@ struct MainView: View {
             }
             return true
         }
+    }
+    private var workspacePicker: some View {
+        Picker("Рабочая область",selection:$model.tab) {
+            Text("Микшер").tag("mixer"); Text("Ноты и табы").tag("score")
+        }.pickerStyle(.segmented).frame(width:260).disabled(model.busy)
     }
     private func songHeader(_ p: Project) -> some View {
         HStack(alignment:.center) {

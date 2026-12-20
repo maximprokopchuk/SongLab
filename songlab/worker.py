@@ -141,7 +141,11 @@ def execute(job, command, payload):
         return notation.transcribe(job, project_id, payload)
     if command == "transcribe_all":
         notation.transcribe_all(jobs.ProgressRange(job, 0, 85), project_id, payload)
+        if payload.get("presentation") == "practice":
+            return practice_document(project_id)
         return score_document(jobs.ProgressRange(job, 85, 100), project_id, payload.get("selected", "all"))
+    if command == "practice_document":
+        return practice_document(project_id)
     if command == "score_document":
         return score_document(job, project_id, payload.get("stem", "all"))
     if command == "notation":
@@ -175,6 +179,15 @@ def score_document(job, project_id, stem):
     document = engraving.render(job, project_id, stem)
     score = notation.view(project_id, stem) if stem != "all" and notation.transcription_path(project_id, stem).exists() else None
     return {"engraving": document, "score": score, "project": public_project(storage.load(project_id))}
+
+
+def practice_document(project_id):
+    """Editable events for the native player; no page images or engraving work."""
+    import hashlib
+    project, parts = engraving.documents(project_id)
+    signature = json.dumps([project["id"], project["duration"], project["analysis"], parts], sort_keys=True)
+    return {"id": hashlib.sha256(signature.encode()).hexdigest()[:20],
+            "project": public_project(project), "parts": parts}
 
 
 def main():

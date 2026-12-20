@@ -1,172 +1,153 @@
 import SwiftUI
-import AppKit
-
-private struct NativeScoreImage: NSViewRepresentable {
-    let path: String
-    func makeNSView(context: Context) -> NSImageView {
-        let view = NSImageView(); view.imageScaling = .scaleProportionallyUpOrDown
-        view.image = NSImage(contentsOfFile:path); view.identifier = NSUserInterfaceItemIdentifier(path)
-        return view
-    }
-    func updateNSView(_ view: NSImageView, context: Context) {
-        if view.identifier?.rawValue != path {
-            view.image = NSImage(contentsOfFile:path); view.identifier = NSUserInterfaceItemIdentifier(path)
-        }
-    }
-}
-
-private struct EngravedPageView: View {
-    let page: EngravedPage
-    let position: Double
-    let onSeek: (Double) -> Void
-    var body: some View {
-        ZStack {
-            NativeScoreImage(path:page.path)
-            GeometryReader { geometry in
-                Canvas { context,size in
-                    let scale = Double(size.width)/page.width
-                    for hit in page.hits where position >= hit.time && position < hit.time+0.22 {
-                        let rect = CGRect(x:(hit.x-8)*scale,y:(hit.y-9)*scale,width:16*scale,height:18*scale)
-                        context.fill(Path(roundedRect:rect,cornerRadius:4),with:.color(accent.opacity(0.45)))
-                    }
-                }.contentShape(Rectangle())
-                    .gesture(SpatialTapGesture().onEnded { tap in
-                        let scale = page.width/Double(geometry.size.width)
-                        let x = Double(tap.location.x)*scale, y = Double(tap.location.y)*scale
-                        func distance(_ h: EngravedHit) -> Double { pow(h.x-x,2)+pow(h.y-y,2) }
-                        if let hit = page.hits.min(by: { distance($0)<distance($1) }), distance(hit) < 500 { onSeek(hit.time) }
-                    })
-            }
-        }.aspectRatio(page.width/page.height,contentMode:.fit).background(Color.white)
-            .help("Нажмите на ноту или лад, чтобы перейти к этому месту песни")
-    }
-}
 
 struct NativeScorePanel: View {
     @ObservedObject var model: AppModel
-    let scrollProxy: ScrollViewProxy
-    @State private var advanced = false
-    @State private var zoom = 1.0
-    @State private var requestedBar = 1
-    @State private var availableWidth = 900.0
+    @State private var advanced=false
+    @State private var zoom=1.0
+    @State private var mode="tabs"
+    @State private var follow=true
+    @State private var requestedBar=1
+    @State private var jumpToken=0
     private var stringed: Bool { ["guitar","bass"].contains(model.scoreStem) }
-    private var tuningBinding: Binding<String> { model.scoreStem == "all" ? $model.batchTuningID : $model.tuningID }
-    private var capoBinding: Binding<Int> { model.scoreStem == "all" ? $model.batchCapo : $model.capo }
+    private var tuningBinding: Binding<String> { model.scoreStem == "all" ? $model.batchTuningID:$model.tuningID }
+    private var capoBinding: Binding<Int> { model.scoreStem == "all" ? $model.batchCapo:$model.capo }
+    private var displayDocument: PracticeDocument? {
+        guard var value=model.practice else { return nil }
+        if let p=model.project { value.project=p }
+        return value
+    }
     var body: some View {
-        VStack(alignment:.leading,spacing:16) {
-            HStack(spacing:16) {
-                Picker("Партитура",selection:$model.scoreStem) {
-                    Text("Все инструменты").tag("all")
-                    ForEach(["vocals","guitar","bass","drums","piano","other","original"],id:\.self) { Text(stemNames[$0] ?? $0).tag($0) }
-                }.frame(width:280)
-                    .onChange(of:model.scoreStem) { old,new in
-                        if model.notesDirty { model.scoreStem = old; model.error = "Сохраните правки перед сменой партии" }
-                        else if old != new { model.loadScore() }
-                    }
-                Spacer()
-                Button("Получить все партии") { model.transcribeAll() }.buttonStyle(.borderedProminent)
-                    .help("Распознать всю песню по каждой дорожке. Уже сохранённые партии останутся.")
-                Menu { Button("Распознать все заново…") { model.transcribeAll(replace:true) } } label: { Image(systemName:"ellipsis") }.menuStyle(.borderlessButton).frame(width:25)
-            }.disabled(model.busy)
-            DisclosureGroup(isExpanded:$advanced) {
-                VStack(alignment:.leading,spacing:12) {
-                    HStack(spacing:16) {
-                        Picker(model.scoreStem == "all" ? "Строй гитары" : "Строй",selection:tuningBinding) { ForEach(tunings) { Text($0.name).tag($0.id) } }.frame(width:320)
-                        Stepper("Капо: \(capoBinding.wrappedValue)",value:capoBinding,in:0...12).frame(width:110)
-                        Spacer()
-                        if stringed { Button("Перестроить аппликатуру",action:model.retab).disabled(model.score == nil) }
-                    }
-                    HStack(spacing:16) {
-                        Text("Порог распознавания").foregroundStyle(.secondary)
-                        Slider(value:$model.sensitivity,in:0.2...0.8,step:0.05).frame(width:120)
-                        if model.scoreStem != "all" {
-                            Toggle("Только A–B",isOn:$model.transcribeLoop).toggleStyle(.checkbox)
-                            Spacer(); Button("Распознать выбранную партию…",action:model.transcribe)
+        VStack(spacing:0) {
+            controls.padding(.horizontal,16).padding(.vertical,10)
+            if advanced { options.padding(.horizontal,16).padding(.bottom,12) }
+            Divider()
+            if let document=displayDocument, document.parts.contains(where: { $0.ready }) {
+                GeometryReader { geometry in
+                    HStack(spacing:0) {
+                        if geometry.size.width>850 { trackList(document).frame(width:164); Divider() }
+                        VStack(spacing:0) {
+                            HStack(spacing:12) {
+                                Text("Такт").font(.caption).foregroundStyle(.secondary)
+                                TextField("Такт",value:$requestedBar,format:.number).frame(width:42).textFieldStyle(.roundedBorder).onSubmit { jump(document) }
+                                Button("Перейти") { jump(document) }.controlSize(.small)
+                                if document.parts.contains(where: { !$0.ready || !$0.full }) {
+                                    Button("Получить все партии") { model.transcribeAll() }.controlSize(.small).disabled(model.busy)
+                                }
+                                Spacer()
+                                Text("\(max(1,Int(ceil(document.project.duration*(document.project.analysis.bpm ?? 120)/240)))) тактов · \(clockText(document.project.duration))").font(.caption).foregroundStyle(.secondary)
+                            }.padding(.horizontal,14).padding(.vertical,8)
+                            Divider()
+                            if model.scoreStem == "all" || document.parts.contains(where: { $0.stem == model.scoreStem && $0.ready }) {
+                                NativePracticeView(document:document,selected:model.scoreStem,mode:mode,zoom:CGFloat(zoom),position:model.position,playing:model.playing,
+                                                   follow:follow,jumpBar:requestedBar,jumpToken:jumpToken,onSeek:model.seek,onEdit:model.editPracticeNote,onManualScroll:{ follow=false })
+                                    .frame(maxWidth:.infinity,maxHeight:.infinity)
+                            } else { emptyPart.frame(maxWidth:.infinity,maxHeight:.infinity) }
                         }
                     }
-                }.font(.caption).padding(.top,12)
-            } label: { Text("Параметры распознавания и аппликатуры").font(.caption).foregroundStyle(.secondary) }
-                .disabled(model.busy)
-            if let document = model.engraving {
-                VStack(alignment:.leading,spacing:9) {
-                    Text("\(model.scoreStem == "all" ? "Полная партитура" : (stemNames[model.scoreStem] ?? model.scoreStem)) · \(document.bars) тактов · \(clockText(document.duration))")
-                        .font(.headline)
-                    HStack(spacing:10) {
-                        ForEach(document.parts) { part in
-                            Button {
-                                if !model.notesDirty { model.scoreStem = part.stem }
-                            } label: {
-                                Label("\(stemNames[part.stem] ?? part.stem): \(part.ready ? String(part.count)+(part.full ? "" : " · фрагмент") : "не распознано")",systemImage:stemIcons[part.stem] ?? "music.note")
-                                    .font(.caption2).foregroundStyle(part.ready ? Color.primary : Color.secondary)
-                            }.buttonStyle(.borderless).disabled(model.busy)
-                        }
-                    }
-                    if document.parts.contains(where: { !$0.ready }) {
-                        Text("Пустые партии ещё не распознаны. Нажмите «Получить все партии», чтобы добавить их.").font(.caption).foregroundStyle(accent)
-                    }
-                    Text("Автоматический черновик · 4/4 · сетка 1/16. Ударные — приблизительная бочка, малый и хай-хэт.")
-                        .font(.caption).foregroundStyle(.secondary)
                 }
+                Divider()
                 HStack {
-                    Text("Масштаб").font(.caption).foregroundStyle(.secondary)
-                    Slider(value:$zoom,in:0.75...1.75,step:0.25).frame(width:95)
-                    Text("\(Int(zoom*100))%").font(.caption.monospacedDigit()).frame(width:42)
+                    Text("Щелчок — перейти · двойной — править · стрелки — по долям").font(.caption2).foregroundStyle(.secondary)
                     Spacer()
-                    Menu("Экспорт партитуры") {
-                        Button("MIDI · все показанные партии") { model.exportScore("mid") }
-                        Button("MusicXML · ноты и табы") { model.exportScore("musicxml") }
-                        Button("PDF…",action:model.exportPDF)
-                        Button("Печать…",action:model.printScore)
-                        if model.scoreStem != "all" {
-                            Divider(); Button("Табы TXT") { model.exportScore("txt") }; Button("События JSON") { model.exportScore("json") }
-                        }
-                    }.disabled(model.busy || model.notesDirty)
-                }
-                Group {
-                    VStack(spacing:12) {
-                        HStack {
-                            Stepper("Такт \(requestedBar)",value:$requestedBar,in:1...max(1,document.bars)).frame(width:170)
-                            Button("Перейти") {
-                                if let page = document.pages.first(where: { requestedBar >= $0.first_bar && requestedBar <= $0.last_bar }) {
-                                    scrollProxy.scrollTo(page.id,anchor:.top)
-                                    if let bpm = model.project?.analysis.bpm { model.seek(Double(requestedBar-1)*240/bpm) }
-                                }
-                            }
-                            Spacer()
-                            Text("Вся песня · \(document.pages.count) листов в прокрутке").font(.caption).foregroundStyle(.secondary)
-                        }
-                        ScrollView(.horizontal) {
-                            LazyVStack(alignment:.leading,spacing:16) {
-                                ForEach(document.pages) { page in
-                                    VStack(alignment:.leading,spacing:5) {
-                                        Text("Такты \(page.first_bar)–\(page.last_bar)").font(.caption2).foregroundStyle(.secondary)
-                                        EngravedPageView(page:page,position:model.position,onSeek:model.seek)
-                                            .accessibilityLabel("Партитура, такты \(page.first_bar)–\(page.last_bar)")
-                                    }.frame(width:max(500,availableWidth)*zoom).id(page.id)
-                                }
-                            }.padding(.bottom,5)
-                        }
-                    }
-                }.id(document.id)
-                if model.score != nil {
-                    DisclosureGroup(isExpanded:$model.editorExpanded) { NativeNoteEditor(model:model).padding(.top,12) } label: { Text("Редактор выбранной партии").font(.headline) }
-                } else {
-                    Text("Для правки нот выберите отдельный инструмент в меню «Партитура».").font(.caption).foregroundStyle(.secondary)
-                }
-                Text("Нотная вёрстка: Verovio · LGPLv3").font(.caption2).foregroundStyle(.tertiary)
-            } else if !model.busy {
-                VStack(spacing:15) {
-                    Image(systemName:"music.note.list").font(.system(size:42)).foregroundStyle(accent)
-                    Text("Все партии на всю песню").font(.title2)
-                    Text("Одна команда распознает все дорожки. Полная партитура,\nноты и табы появятся в непрерывной прокрутке.")
-                        .multilineTextAlignment(.center).foregroundStyle(.secondary)
-                }.frame(maxWidth:.infinity).padding(.vertical,45)
+                    Text("Черновик · 4/4 · 1/16").font(.caption2).foregroundStyle(.secondary)
+                }.padding(.horizontal,14).padding(.vertical,7)
+            } else {
+                emptyPart.frame(maxWidth:.infinity,maxHeight:.infinity)
             }
-        }.padding(.top,8).frame(maxWidth:.infinity)
-            .background(GeometryReader { geometry in
-                Color.clear.onAppear { availableWidth = Double(geometry.size.width) }
-                    .onChange(of:geometry.size.width) { _,width in availableWidth = Double(width) }
-            })
+        }
+        .sheet(isPresented:$model.editorExpanded) {
+            VStack(alignment:.leading,spacing:16) {
+                HStack { Text("Редактор · \(stemNames[model.score?.stem ?? ""] ?? "партия")").font(.headline); Spacer(); Button("Закрыть") { model.editorExpanded=false } }
+                NativeNoteEditor(model:model)
+            }.padding(22).frame(width:790,height:450)
+        }
+    }
+    private var controls: some View {
+        HStack(spacing:12) {
+            Picker("Партия",selection:$model.scoreStem) {
+                Text("Все партии").tag("all")
+                ForEach(model.practice?.parts ?? [],id:\.stem) { part in Text(stemNames[part.stem] ?? part.stem).tag(part.stem) }
+            }.labelsHidden().frame(width:150)
+                .onChange(of:model.scoreStem) { old,new in
+                    if model.notesDirty { let actual=model.score?.stem ?? old; if new != actual { model.scoreStem=actual; model.error="Сохраните правки перед сменой партии" } }
+                    else if old != new { model.selectPracticePart() }
+                }
+            Picker("Вид",selection:$mode) { Text("Табы").tag("tabs"); Text("Ноты + табы").tag("both"); Text("Ноты").tag("notes") }.labelsHidden().frame(width:135)
+            HStack(spacing:5) {
+                Button { zoom=max(0.85,zoom-0.1) } label: { Image(systemName:"minus") }
+                Text("\(Int((zoom*100).rounded()))%").font(.caption.monospacedDigit()).frame(width:36)
+                Button { zoom=min(1.4,zoom+0.1) } label: { Image(systemName:"plus") }
+            }.buttonStyle(.borderless)
+            Toggle("Следовать",isOn:$follow).toggleStyle(.checkbox).font(.caption)
+            Spacer(minLength:0)
+            Menu {
+                ForEach(model.practice?.parts ?? [],id:\.stem) { part in
+                    Button("\(stemNames[part.stem] ?? part.stem) · \(model.project?.settings.muted.contains(part.stem) == true ? "Включить":"Выключить")") { model.mute(part.stem) }
+                }
+                Divider()
+                Button("Получить все партии") { model.transcribeAll() }
+                Button("Распознать всё заново…") { model.transcribeAll(replace:true) }
+                if model.scoreStem != "all" { Button("Распознать выбранную партию…",action:model.transcribe) }
+                Divider(); Button(advanced ? "Скрыть параметры":"Параметры распознавания") { advanced.toggle() }
+                Button("Редактор нот…") { model.editorExpanded=true }.disabled(model.score == nil)
+            } label: { Image(systemName:"slider.horizontal.3") }.menuStyle(.borderlessButton).frame(width:24)
+            Menu {
+                Button("MIDI") { model.exportScore("mid") }; Button("MusicXML") { model.exportScore("musicxml") }
+                Button("PDF…",action:model.exportPDF); Button("Печать…",action:model.printScore)
+                if model.scoreStem != "all" { Divider(); Button("Табы TXT") { model.exportScore("txt") }; Button("JSON") { model.exportScore("json") } }
+            } label: { Image(systemName:"square.and.arrow.up") }.menuStyle(.borderlessButton).frame(width:24).disabled(model.practice == nil || model.notesDirty)
+        }.disabled(model.busy)
+    }
+    private func trackList(_ document: PracticeDocument) -> some View {
+        VStack(alignment:.leading,spacing:0) {
+            Text("ПАРТИИ").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).padding(14)
+            ForEach(document.parts) { part in
+                VStack(alignment:.leading,spacing:7) {
+                    Button { if !model.notesDirty { model.scoreStem=part.stem } } label: {
+                        HStack(spacing:7) { Image(systemName:stemIcons[part.stem] ?? "music.note").frame(width:16); Text(stemNames[part.stem] ?? part.stem).fontWeight(.medium); Spacer() }
+                    }.buttonStyle(.plain).foregroundStyle(model.scoreStem == part.stem ? accent:Color.primary)
+                    HStack(spacing:7) {
+                        Text(part.ready ? "\(part.notes.count) нот\(part.full ? "":" · A–B")":"Не распознано").font(.caption2).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("M") { model.mute(part.stem) }.foregroundStyle(model.project?.settings.muted.contains(part.stem) == true ? accent:Color.secondary)
+                        Button("S") { model.soloStem(part.stem) }.foregroundStyle(model.solo.contains(part.stem) ? accent:Color.secondary)
+                    }.font(.caption2.weight(.semibold)).buttonStyle(.borderless)
+                }.padding(.horizontal,12).padding(.vertical,10).background(model.scoreStem == part.stem ? accent.opacity(0.09):Color.clear)
+                Divider().opacity(0.4)
+            }
+            Spacer(minLength:10)
+            Button("Получить все партии") { model.transcribeAll() }.controlSize(.small).padding(10).disabled(model.busy)
+            Text("Верстка символов: Verovio · LGPLv3").font(.system(size:8)).foregroundStyle(.tertiary).padding(10)
+        }.frame(maxHeight:.infinity).background(Color(nsColor:.controlBackgroundColor))
+    }
+    private var options: some View {
+        VStack(alignment:.leading,spacing:10) {
+        HStack(spacing:12) {
+            Picker("Строй",selection:tuningBinding) { ForEach(tunings) { Text($0.name).tag($0.id) } }.frame(width:270)
+            Stepper("Капо \(capoBinding.wrappedValue)",value:capoBinding,in:0...12).frame(width:92)
+            if stringed { Button("Применить",action:model.retab).disabled(model.score == nil) }
+            Toggle("A–B",isOn:$model.transcribeLoop).toggleStyle(.checkbox).disabled(model.scoreStem == "all")
+            Spacer()
+        }.font(.caption).disabled(model.busy)
+            HStack {
+                Text("Порог распознавания").foregroundStyle(.secondary)
+                Slider(value:$model.sensitivity,in:0.2...0.8,step:0.05).frame(width:110)
+                Spacer()
+                Button(model.scoreStem == "all" ? "Получить все партии":"Распознать выбранную партию…") { if model.scoreStem == "all" { model.transcribeAll() } else { model.transcribe() } }
+            }.font(.caption).disabled(model.busy)
+        }
+    }
+    private var emptyPart: some View {
+        VStack(spacing:14) {
+            Image(systemName:"guitars").font(.system(size:38)).foregroundStyle(accent)
+            Text("Табы для всей песни").font(.title2)
+            Text("Распознай партии, затем выбирай инструмент и играй.\nТакт переносится по ширине окна, курсор следует за музыкой.").multilineTextAlignment(.center).foregroundStyle(.secondary)
+            Button("Получить все партии") { model.transcribeAll() }.buttonStyle(.borderedProminent).disabled(model.busy)
+        }.padding(24)
+    }
+    private func jump(_ document: PracticeDocument) {
+        let total=max(1,Int(ceil(document.project.duration*(document.project.analysis.bpm ?? 120)/240)))
+        requestedBar=max(1,min(total,requestedBar)); model.seek(Double(requestedBar-1)*240/(document.project.analysis.bpm ?? 120)); jumpToken += 1
     }
 }
 

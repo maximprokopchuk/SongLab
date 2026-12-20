@@ -142,6 +142,22 @@ def test_multitrack_midi_and_musicxml_exports():
     assert pretty_midi.PrettyMIDI(path).instruments[0].is_drum
 
 
+def test_native_practice_events_do_not_render_or_mutate_pages(monkeypatch):
+    p = project(289.2)
+    save(p, "guitar", [event(start=287, end=289, id="late")])
+    before = notation.transcription_path(p["id"], "guitar").read_bytes()
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Practice playback must not generate page images")
+    monkeypatch.setattr(engraving, "render", forbidden)
+    result = worker.execute(Job("practice"), "practice_document", {"project_id":p["id"]})
+    assert len(result["parts"]) == 6 and "pages" not in result
+    guitar = next(part for part in result["parts"] if part["stem"] == "guitar")
+    assert guitar["notes"][0]["id"] == "late" and guitar["notes"][0]["end"] == 289
+    assert guitar["ready"] and all(not part["ready"] for part in result["parts"] if part["stem"] != "guitar")
+    assert worker.practice_document(p["id"])["id"] == result["id"]
+    assert notation.transcription_path(p["id"], "guitar").read_bytes() == before
+
+
 @pytest.mark.skipif(os.environ.get("SONGLAB_AI_TESTS") != "1", reason="Real local model integration")
 def test_real_whole_song_inference_keeps_old_chunk_boundaries():
     p = project(30, ["guitar"])

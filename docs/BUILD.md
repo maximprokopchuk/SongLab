@@ -43,7 +43,7 @@ Tools/build-macos.sh
 
 Headless проверка PDF: `swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/ScorePDF.swift tests/NativeScoreTests.swift -o Build/NativeScoreTests && Build/NativeScoreTests`.
 
-Результат: `Build/SongLab.app`, `Installers/SongLab-0.1.0-beta.2-macOS-arm64.pkg` и `SHA256SUMS.txt`. Скрипт компилирует SwiftUI/AppKit приложение, включает автономный CPython 3.11, зависимости, FFmpeg, Basic Pitch ONNX и официальный вес Demucs. Проверяет встроенный runtime и обе модели, подписывает приложение ad hoc и собирает пакет для `/Applications`.
+Результат: `Build/SongLab.app`, `Installers/SongLab-0.1.0-beta.3-macOS-arm64.pkg` и `SHA256SUMS.txt`. Скрипт компилирует SwiftUI/AppKit приложение, включает автономный CPython 3.11, зависимости, FFmpeg, Basic Pitch ONNX и официальный вес Demucs. Проверяет встроенный runtime и обе модели, подписывает приложение ad hoc и собирает пакет для `/Applications`.
 
 Пакет проверяет архитектуру arm64 и macOS 14+. `BundleIsRelocatable=false` фиксирует установку в `/Applications/SongLab.app`. Приложение на машине сборки не устанавливается и не запускается. Команда `Tools/package-macos.sh path/to/SongLab.app` позволяет упаковать уже собранное приложение.
 
@@ -59,7 +59,7 @@ Build/venv/bin/python Tools/verify-bundle.py Build/SongLab.app --data-dir Build/
 
 ## Архитектура
 
-- `native/` — SwiftUI/AppKit интерфейс, AVAudioEngine, рисование волн/нот и нативная таблица редактора.
+- `native/` — SwiftUI/AppKit интерфейс, AVAudioEngine, рисование волн, нативный интерактивный проигрыватель табов (`PracticeLayout`, `PracticeCanvas`), контуры символов (`ScoreGlyphs`) и таблица редактора.
 - `songlab/worker.py` — JSON-lines через stdin/stdout между приложением и локальным вычислительным процессом. Нет HTTP, WebKit и браузера.
 - `songlab/audio.py` — разделение и DSP; `notation.py` — распознавание, аппликатуры и экспорт; `engraving.py` — полная партитура, MusicXML, Verovio и resvg; `storage.py` — локальные проекты.
 - `songlab/assets/demo.wav` — оригинальная синтезированная демо-песня.
@@ -68,3 +68,9 @@ Build/venv/bin/python Tools/verify-bundle.py Build/SongLab.app --data-dir Build/
 Для диагностики worker можно вызвать `Tools/run-dev.sh`: он пишет событие `ready` и ожидает JSON-команды на stdin. Данные разработки находятся в `Build/dev-data`. Не вызывай его из установленного приложения вручную без необходимости.
 
 Модельные веса, рабочие проекты, Python runtime, кэш и готовые установщики не коммитятся. Установщики публикуются в GitHub Releases. CI компилирует нативный интерфейс и выполняет headless проверки, не устанавливая приложение.
+
+## Проверка рабочего экрана без открытия приложения
+
+`tests/NativePracticeTests.swift` проверяет 144 комбинации размеров, масштаба, вида и инструмента, все такты, координаты нот, курсор и прокрутку. Компилируется вместе с `native/Models.swift`, `native/PracticeLayout.swift`, `native/PracticeCanvas.swift`, `native/ScoreGlyphs.swift` и frameworks Cocoa/SwiftUI.
+
+`Tools/preview-practice.swift` рендерит настоящий `NativeScorePanel` в NSHostingView вне окна. Использует `AppModel(preview:)`, который не запускает worker, таймеры и аудио. Вход — JSON из команды `practice_document`; аргументы: JSON, PNG, ширина, высота, необязательный инструмент. Не запускает SongLab и не устанавливает приложение.
