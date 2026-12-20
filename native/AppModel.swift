@@ -51,7 +51,7 @@ final class AppModel: ObservableObject {
             guard let self, !self.seeking else { return }
             if self.player.isPlaying {
                 self.position = self.player.current()
-                if let p = self.project, !p.settings.loop, self.position >= p.duration - 0.02 {
+                if let p = self.project, !self.player.isLooping, self.position >= p.duration - 0.02 {
                     self.player.pause(); self.playing = false
                 }
             }
@@ -155,15 +155,28 @@ final class AppModel: ObservableObject {
         if mute == nil { project?.settings.gains = [:] }
         if original { setOriginal(false) }; updateMix(); saveSettings()
     }
-    func mark(_ which: String) { if which == "A" { project?.settings.loop_a = position } else { project?.settings.loop_b = position }; saveSettings() }
+    func mark(_ which: String) {
+        guard var p = project else { return }
+        if which == "A" {
+            guard position < p.duration-0.1 else { error = "Начало должно быть раньше конца песни"; return }
+            p.settings.loop_a = position
+            if p.settings.loop_b <= position+0.1 { p.settings.loop_b = p.duration }
+        } else {
+            guard position > p.settings.loop_a+0.1 else { error = "Конец B должен быть позже начала A"; return }
+            p.settings.loop_b = position
+        }
+        project = p; saveSettings()
+        if playing && p.settings.loop { player.pause(); playing = false; togglePlay() }
+    }
     func setLoop(_ value: Bool) {
         guard var p = project else { return }
-        if p.settings.loop_b <= p.settings.loop_a + 0.1 { p.settings.loop_a = 0; p.settings.loop_b = p.duration }
+        if p.settings.loop_b <= 0 { p.settings.loop_b = p.duration }
+        if value && p.settings.loop_b <= p.settings.loop_a+0.1 { error = "Конец B должен быть позже начала A"; return }
         p.settings.loop = value; project = p; saveSettings()
         if playing { player.pause(); playing = false; togglePlay() }
     }
     func setLoopRange(_ a: Double, _ b: Double) {
-        guard let p = project, a >= 0, b > a, b <= p.duration else { error = "Нужно 0 ≤ A < B ≤ длина песни"; return }
+        guard let p = project, a >= 0, b > a+0.1, b <= p.duration else { error = "Нужно 0 ≤ A < B ≤ длина песни; фрагмент длиннее 0,1 с"; return }
         project?.settings.loop_a = a; project?.settings.loop_b = b; setLoop(true)
     }
     func editMetadata(title: String, bpm: Double, root: Int, mode: String) {

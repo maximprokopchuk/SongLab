@@ -315,7 +315,7 @@ struct LoopSheet: View {
             Text("Фрагмент A–B").font(.title2)
             Text("Время в секундах исходной песни. Длина: \(String(format:"%.2f",project.duration)) с.").font(.caption).foregroundStyle(.secondary)
             Form { TextField("Начало A",value:$a,format:.number.precision(.fractionLength(2))); TextField("Конец B",value:$b,format:.number.precision(.fractionLength(2))) }.textFieldStyle(.roundedBorder)
-            HStack { Button("Отмена") { isPresented = false }.keyboardShortcut(.cancelAction); Spacer(); Button("Повторять") { model.setLoopRange(a,b); isPresented = false }.buttonStyle(.borderedProminent).disabled(a < 0 || b <= a || b > project.duration) }
+            HStack { Button("Отмена") { isPresented = false }.keyboardShortcut(.cancelAction); Spacer(); Button("Повторять") { model.setLoopRange(a,b); isPresented = false }.buttonStyle(.borderedProminent).disabled(a < 0 || b <= a+0.1 || b > project.duration) }
         }.padding(28).frame(width:430).onAppear { a = project.settings.loop_a; b = project.settings.loop_b > 0 ? project.settings.loop_b : project.duration }
     }
 }

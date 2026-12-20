@@ -16,6 +16,7 @@ final class StemPlayer {
     private var looping = false
     private(set) var ratio = 1.0
     private(set) var isPlaying = false
+    var isLooping: Bool { looping && isPlaying }
     var position = 0.0
     var master: Float = 0.75 { didSet { engine.mainMixerNode.outputVolume = master } }
     private let limiter = AVAudioUnitEffect(audioComponentDescription: AudioComponentDescription(

@@ -173,6 +173,9 @@ struct NativeScorePanel: View {
                     Text("Поймай каждую ноту").font(.title2)
                     Text("Выбери инструмент и запусти распознавание.\nРезультат можно исправить вручную и сохранить.").multilineTextAlignment(.center).foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity).padding(.vertical,55)
+                if model.score != nil {
+                    NativeNoteEditor(model:model)
+                }
             }
         }.disabled(model.busy).padding(.top,8)
     }
