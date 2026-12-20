@@ -66,6 +66,7 @@ struct MainView: View {
                     }.padding(14).background(accent.opacity(0.09))
                 }
                 if let p = model.project {
+                    ScrollViewReader { scoreProxy in
                     ScrollView {
                         VStack(alignment:.leading,spacing:22) {
                             songHeader(p)
@@ -74,8 +75,9 @@ struct MainView: View {
                             }.pickerStyle(.segmented).frame(width:285)
                                 .onChange(of:model.tab) { _,tab in if tab == "score" { model.loadScore() } }
                             if model.tab == "mixer" { mixerPanel(p) }
-                            else { NativeScorePanel(model:model) }
+                            else { NativeScorePanel(model:model,scrollProxy:scoreProxy) }
                         }.padding(26)
+                    }
                     }
                     Divider()
                     TransportView(model:model,showLoop:$showLoop)

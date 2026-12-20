@@ -3,7 +3,7 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="${SONGLAB_BUILD_DIR:-$TASK_ROOT/Build}"
 DIST_DIR="${SONGLAB_DIST_DIR:-$TASK_ROOT/Installers}"
-VERSION="0.1.0-beta.1"
+VERSION="0.1.0-beta.2"
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 if [ "$(uname -m)" != "arm64" ]; then
   echo "This release targets Apple Silicon. Build it on an arm64 Mac." >&2
@@ -55,7 +55,7 @@ else
 fi
 PYTHONHOME="$RESOURCES/python" PYTHONPATH="$RESOURCES/engine" \
   SONGLAB_DATA="$BUILD_DIR/verification-data" SONGLAB_MODELS="$RESOURCES/models" \
-  "$RESOURCES/python/bin/python3.11" -c 'import torch, onnxruntime; from songlab.worker import execute; from songlab.audio import separator; from songlab.notation import model; separator(); model(); print("Embedded runtime verified")'
+  "$RESOURCES/python/bin/python3.11" -c 'import torch, onnxruntime, verovio, resvg_py; from songlab.worker import execute; from songlab.audio import separator; from songlab.notation import model; separator(); model(); print("Embedded runtime verified")'
 # All code is signed ad hoc for local execution. Developer ID/notarization are optional below.
 codesign --force --deep --sign "${SONGLAB_SIGN_IDENTITY:--}" "$APP"
 codesign --verify --deep --strict "$APP"

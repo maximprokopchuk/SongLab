@@ -45,7 +45,7 @@ struct MixSettings: Codable {
     var loop_b: Double
     var loop: Bool
 }
-struct TranscriptionSummary: Codable { var count: Int; var file: String }
+struct TranscriptionSummary: Codable { var count: Int; var file: String; var full: Bool? }
 struct Project: Codable, Identifiable {
     var id: String
     var title: String
@@ -91,6 +91,45 @@ struct Score: Codable {
     var end: Double?
     var draft: Bool?
     var barCount: Int { max(1, Int(ceil((notes.map(\.end).max() ?? 0) * 2 / 4))) }
+}
+struct EngravedPart: Codable, Identifiable {
+    var stem: String
+    var count: Int
+    var ready: Bool
+    var full: Bool
+    var id: String { stem }
+}
+struct EngravedPage: Codable, Identifiable {
+    var number: Int
+    var path: String
+    var width: Double
+    var height: Double
+    var first_bar: Int
+    var last_bar: Int
+    var hits: [EngravedHit]
+    var id: Int { number }
+}
+struct EngravedHit: Codable, Identifiable {
+    var id: String
+    var note_id: String
+    var stem: String
+    var x: Double
+    var y: Double
+    var time: Double
+}
+struct EngravedScore: Codable {
+    var id: String
+    var pages: [EngravedPage]
+    var bars: Int
+    var duration: Double
+    var selected: String
+    var parts: [EngravedPart]
+    var musicxml: String
+}
+struct ScoreDocument: Codable {
+    var engraving: EngravedScore
+    var score: Score?
+    var project: Project
 }
 struct TuningChoice: Identifiable {
     var id: String

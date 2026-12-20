@@ -55,6 +55,13 @@ try:
     assert len(project["stems"]) == 6
     print("Bundled Demucs: 6 stems", flush=True)
     pid = project["id"]
+    document = request("transcribe_all", {"project_id": pid})
+    assert len(document["project"]["transcriptions"]) == 6
+    assert len(document["engraving"]["parts"]) == 6
+    assert all(part["ready"] and part["full"] for part in document["engraving"]["parts"])
+    assert document["engraving"]["pages"][-1]["last_bar"] == document["engraving"]["bars"]
+    assert all(Path(page["path"]).read_bytes().startswith(b"\x89PNG") for page in document["engraving"]["pages"])
+    print("Bundled full-song batch, 6-part engraving and PNG pages: verified", flush=True)
     score = request("transcribe", {"project_id": pid, "stem": "guitar", "end": 4})
     assert score["notes"], score
     print("Bundled Basic Pitch:", len(score["notes"]), "notes", flush=True)
@@ -71,6 +78,9 @@ try:
     assert Path(result["path"]).stat().st_size > 1000
     result = request("export_notation", {"project_id": pid, "stem": "guitar", "format": "musicxml"})
     assert Path(result["path"]).stat().st_size > 100
+    for fmt in ("mid", "musicxml"):
+        result = request("export_notation", {"project_id": pid, "stem": "all", "format": fmt})
+        assert Path(result["path"]).stat().st_size > 100
     print("Bundled MP3 and MusicXML exports: verified", flush=True)
     process.stdin.write('{"command":"shutdown"}\n')
     process.stdin.flush()

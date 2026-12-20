@@ -15,7 +15,7 @@ final class SongLabDelegate: NSObject, NSApplicationDelegate {
             MainView(model:model).frame(minWidth:1000,minHeight:720).tint(accent).preferredColorScheme(.dark)
                 .sheet(isPresented:$showAbout) {
                     VStack(alignment:.leading,spacing:20) {
-                        HStack(spacing:14) { Image(systemName:"waveform").font(.system(size:36)).foregroundStyle(accent); VStack(alignment:.leading,spacing:4) { Text("SongLab").font(.largeTitle).fontWeight(.semibold); Text("0.1.0 Beta 1 · macOS").foregroundStyle(.secondary) } }
+                        HStack(spacing:14) { Image(systemName:"waveform").font(.system(size:36)).foregroundStyle(accent); VStack(alignment:.leading,spacing:4) { Text("SongLab").font(.largeTitle).fontWeight(.semibold); Text("0.1.0 Beta 2 · macOS").foregroundStyle(.secondary) } }
                         Text("Твоя песня. Твой микс.").font(.title3)
                         Divider()
                         Text("Нативный интерфейс SwiftUI/AppKit и звук AVAudioEngine.\nРазделение — Demucs htdemucs_6s.\nНоты — Spotify Basic Pitch через ONNX Runtime.").lineSpacing(7)
@@ -36,7 +36,7 @@ final class SongLabDelegate: NSObject, NSApplicationDelegate {
             CommandMenu("Воспроизведение") {
                 Button(model.playing ? "Пауза":"Играть",action:model.togglePlay).keyboardShortcut(.space,modifiers:[]).disabled(model.busy || model.project == nil)
                 Button("В начало") { model.seek(0) }.disabled(model.project == nil)
-                Divider(); Button("Ноты: PDF / Печать…",action:model.printScore).keyboardShortcut("p").disabled(model.score == nil)
+                Divider(); Button("Ноты: PDF / Печать…",action:model.printScore).keyboardShortcut("p").disabled(model.engraving == nil)
             }
         }
     }

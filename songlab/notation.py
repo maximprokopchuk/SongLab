@@ -13,6 +13,10 @@ STANDARD = [40, 45, 50, 55, 59, 64]  # low to high; conventional string 1 is the
 _pitch_model = None
 
 
+def default_tuning(stem):
+    return [28, 33, 38, 43] if stem == "bass" else STANDARD
+
+
 def tabulate(notes, tuning=None, capo=0, max_fret=24):
     tuning = tuning or STANDARD
     result = copy.deepcopy(notes)
@@ -80,7 +84,6 @@ def transcription_path(project_id, stem):
 
 
 def transcribe(job, project_id, options):
-    from basic_pitch.inference import predict
     import soundfile as sf
     project = storage.load(project_id)
     directory = storage.project_dir(project_id)
@@ -90,40 +93,62 @@ def transcribe(job, project_id, options):
         raise ValueError("Сначала разделите песню на партии")
     start = float(options.get("start", 0))
     end = float(options.get("end", 0)) or project["duration"]
-    if end <= start or start >= project["duration"]:
+    end = min(end, project["duration"])
+    if start < 0 or end <= start or start >= project["duration"]:
         raise ValueError("Укажите непустой фрагмент для распознавания")
+    if stem == "drums":
+        return transcribe_drums(job, project_id, start, end)
+    from basic_pitch.inference import Model, predict
     job.report(5, "Загрузка локальной модели Basic Pitch…")
-    pitch_model = model()
     notes = []
-    # Short chunks bound memory and expose cancellation. Overlap avoids edge note loss.
-    starts = list(np.arange(start, end, 23.0))
     clip = directory / "transcription-input.wav"
+    input_path = source
+    tuning = options.get("tuning", default_tuning(stem))
+    capo = options.get("capo", 0)
+    if stem in ("guitar", "bass"):
+        low, high = min(tuning) + capo, max(tuning) + capo + options.get("max_fret", 24)
+    else:
+        low, high = {"vocals": (36, 96), "piano": (21, 108)}.get(stem, (21, 108))
+
+    class ReportingModel(Model):
+        # Basic Pitch already joins its overlapping inference windows across the whole
+        # input. Do not restart the decoder every 23 s and lose boundary notes.
+        def __init__(self, base):
+            self.base = base
+            self.windows = 0
+
+        def predict(self, x):
+            self.windows += 1
+            job.report(min(88, 10 + self.windows / max(1, (end - start) / 1.8) * 75),
+                       f"Распознавание полной партии · {stem} · {min(end, start + self.windows * 1.8):.0f} / {end:.0f} с")
+            return self.base.predict(x)
+
     try:
-        for index, offset in enumerate(starts):
-            job.report(10 + 80 * index / len(starts), f"Распознавание нот · фрагмент {index + 1} из {len(starts)}")
-            with sf.SoundFile(source) as file:
-                file.seek(int(offset * file.samplerate))
-                chunk = file.read(int(min(25.0, end - offset) * file.samplerate), dtype="float32")
-                sf.write(clip, chunk, file.samplerate)
-            _, _, events = predict(str(clip), model_or_model_path=pitch_model,
+        with sf.SoundFile(source) as file:
+            file.seek(int(start * file.samplerate))
+            signal = file.read(int((end - start) * file.samplerate), dtype="float32")
+            silent = not signal.size or np.max(np.abs(signal)) < 1e-5
+            if start != 0 or end < project["duration"]:
+                sf.write(clip, signal, file.samplerate)
+                input_path = clip
+        del signal
+        if not silent:
+            _, _, events = predict(str(input_path), model_or_model_path=ReportingModel(model()),
                                    onset_threshold=options.get("sensitivity", 0.5), frame_threshold=0.3,
-                                   minimum_note_length=90, minimum_frequency=27.5, maximum_frequency=2093,
+                                   minimum_note_length=90,
+                                   minimum_frequency=440 * 2 ** ((low - 69) / 12),
+                                   maximum_frequency=440 * 2 ** ((high - 69) / 12),
                                    multiple_pitch_bends=False, melodia_trick=True)
             for onset, stop, pitch, amplitude, bends in events:
-                begin = float(onset + offset)
-                if index > 0 and begin < offset + 1.0:
-                    # The preceding 25 s chunk owns these overlapping onsets.
-                    continue
-                if index < len(starts) - 1 and begin >= offset + 24:
-                    continue
-                finish = min(end, float(stop + offset))
-                if finish > begin and begin < end:
-                    notes.append({"start": round(begin, 4), "end": round(finish, 4), "pitch": int(pitch),
+                begin = max(start, float(onset + start))
+                finish = min(end, float(stop + start))
+                if finish > begin and begin < end and low <= pitch <= high:
+                    notes.append({"start": round(begin, 4), "end": min(end, round(finish, 4)), "pitch": int(pitch),
                                   "velocity": max(1, min(127, int(amplitude * 127))), "locked": False})
     finally:
         clip.unlink(missing_ok=True)
     notes.sort(key=lambda note: (note["start"], note["pitch"]))
-    # Merge repeated estimates of the same sustained pitch near a chunk boundary.
+    # Merge duplicate onsets while retaining all genuine late-song events.
     dedup = []
     for event in notes:
         prior = next((n for n in reversed(dedup[-25:])
@@ -134,12 +159,77 @@ def transcribe(job, project_id, options):
             dedup.append(event)
     for index, event in enumerate(dedup):
         event["id"] = str(index)
-    data = {"stem": stem, "notes": dedup, "tuning": options.get("tuning", STANDARD),
+    data = {"stem": stem, "notes": dedup, "tuning": tuning,
             "capo": options.get("capo", 0), "max_fret": options.get("max_fret", 24),
             "start": start, "end": end, "model": "Basic Pitch 0.4 · ONNX", "draft": True}
     save(project_id, stem, data)
     job.report(95, f"Построение табулатуры · {len(dedup)} нот")
     return view(project_id, stem)
+
+
+def transcribe_drums(job, project_id, start, end):
+    """Approximate kick/snare/hat events from three spectral onset envelopes, not AI."""
+    import librosa
+    job.report(5, "Приблизительная расшифровка ударных…")
+    source = storage.project_dir(project_id) / "drums.wav"
+    sr, hop = 22050, 220
+    y, _ = librosa.load(source, sr=sr, offset=start, duration=end-start)
+    notes = []
+    if y.size and np.max(np.abs(y)) >= 1e-5:
+        spectrum = np.abs(librosa.stft(y, n_fft=1024, hop_length=hop))
+        frequencies = librosa.fft_frequencies(sr=sr, n_fft=1024)
+        for index, (low, high, midi) in enumerate([(30, 180, 36), (180, 2500, 38), (4500, 11025, 42)]):
+            job.report(20 + 20 * index, "Ударные · бочка / малый / хай-хэт (приблизительно)")
+            energy = spectrum[(frequencies >= low) & (frequencies < high)].sum(axis=0)
+            envelope = np.maximum(0, np.diff(energy, prepend=0))
+            if envelope.max(initial=0) < 1e-5:
+                continue
+            frames = librosa.onset.onset_detect(onset_envelope=envelope, sr=sr, hop_length=hop, backtrack=False)
+            for frame in frames:
+                if envelope[frame] < envelope.max() * .1:
+                    continue
+                onset = start + float(frame * hop / sr)
+                stop = min(end, onset + .1)
+                if stop > onset:
+                    notes.append({"start": round(onset, 4), "end": round(stop, 4), "pitch": midi,
+                                  "velocity": max(30, min(127, int(127 * envelope[frame] / envelope.max()))), "locked": False})
+    notes.sort(key=lambda n: (n["start"], n["pitch"]))
+    for index, event in enumerate(notes):
+        event["id"] = str(index)
+    data = {"stem": "drums", "notes": notes, "tuning": STANDARD, "capo": 0, "max_fret": 24,
+            "start": start, "end": end, "model": "Spectral onsets · approximate kick/snare/hat", "draft": True}
+    save(project_id, "drums", data)
+    return view(project_id, "drums")
+
+
+def transcribe_all(job, project_id, options):
+    project = storage.load(project_id)
+    stems = [stem for stem in audio.STEMS if (storage.project_dir(project_id) / f"{stem}.wav").exists()]
+    if not stems:
+        raise ValueError("Сначала разделите песню на партии")
+
+    class PartJob:
+        def __init__(self, index, stem):
+            self.index, self.stem = index, stem
+        def check(self):
+            job.check()
+        def report(self, progress, message):
+            job.report(100 * (self.index + progress / 100) / len(stems),
+                       f"Партия {self.index + 1}/{len(stems)} · {self.stem} · {message}")
+
+    for index, stem in enumerate(stems):
+        job.check()
+        path = transcription_path(project_id, stem)
+        if path.exists() and not options.get("replace", False):
+            previous = json.loads(path.read_text())
+            if previous.get("start", 0) <= .05 and previous.get("end", project["duration"]) >= project["duration"] - .05:
+                continue
+        part_options = {"stem": stem, "sensitivity": options.get("sensitivity", .5), "start": 0,
+                        "end": project["duration"], "tuning": default_tuning(stem)}
+        if stem == "guitar":
+            part_options.update(tuning=options.get("tuning", STANDARD), capo=options.get("capo", 0))
+        transcribe(PartJob(index, stem), project_id, part_options)
+    return storage.load(project_id)
 
 
 def save(project_id, stem, data):
@@ -149,26 +239,27 @@ def save(project_id, stem, data):
     temp.replace(path)
     with storage.LOCK:
         project = storage.load(project_id)
-        project["transcriptions"][stem] = {"count": len(data["notes"]), "file": path.name}
+        project["transcriptions"][stem] = {"count": len(data["notes"]), "file": path.name,
+                                           "full": data.get("start", 0) <= .05 and data.get("end", project["duration"]) >= project["duration"] - .05}
         storage.save(project)
 
 
 def view(project_id, stem):
     data = json.loads(transcription_path(project_id, stem).read_text())
-    semitones = storage.load(project_id)["settings"]["semitones"]
+    semitones = 0 if stem == "drums" else storage.load(project_id)["settings"]["semitones"]
     notes = copy.deepcopy(data["notes"])
     for event in notes:
         event["pitch"] += semitones
         if semitones:
             event["locked"] = False
-    data["notes"] = tabulate(notes, data["tuning"], data["capo"], data["max_fret"])
+    data["notes"] = tabulate(notes, data["tuning"], data["capo"], data["max_fret"]) if stem in ("guitar", "bass", "original") else notes
     return {**data, "semitones": semitones}
 
 
 def edit(project_id, stem, changes):
     path = transcription_path(project_id, stem)
     data = json.loads(path.read_text())
-    semitones = storage.load(project_id)["settings"]["semitones"]
+    semitones = 0 if stem == "drums" else storage.load(project_id)["settings"]["semitones"]
     if "tuning" in changes:
         data["tuning"] = changes["tuning"]
     for key in ("capo", "max_fret"):

@@ -6,19 +6,19 @@
 
 A native Mac workspace for complete songs: separate instruments, create a backing track, change the key and tempo, and work through editable notes and guitar tabs.
 
-**[Download the macOS PKG](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.1)** · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md) · [Build](docs/BUILD.md) · [Issues](https://github.com/maximprokopchuk/SongLab/issues/new)
+**[Download the macOS PKG](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.2)** · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md) · [Build](docs/BUILD.md) · [Issues](https://github.com/maximprokopchuk/SongLab/issues/new)
 
-**0.1.0 Beta 1 · macOS 14+ · Apple Silicon (M1 or newer).** The installer includes the app, Python runtime, audio tools and both AI models. No Python installation, API keys, paid services or subscriptions are required. The interface is currently in Russian.
+**0.1.0 Beta 2 · macOS 14+ · Apple Silicon (M1 or newer).** The installer includes the app, Python runtime, audio tools and both AI models. No Python installation, API keys, paid services or subscriptions are required. The interface is currently in Russian.
 
 ## Native macOS
 
-The interface is built with **SwiftUI and AppKit**. Playback uses **AVAudioEngine**, synchronized AVAudioPlayerNodes and Apple's peak limiter. Waveforms and the score are drawn with native SwiftUI Canvas. File selection, saving, menus, tables and printing use macOS controls.
+The interface is built with **SwiftUI and AppKit**. Playback uses **AVAudioEngine**, synchronized AVAudioPlayerNodes and Apple's peak limiter. Verovio engraves the score locally; AppKit displays the resulting images, while SwiftUI draws waveforms and note highlights. File selection, saving, menus, tables and printing use macOS controls.
 
 AI processing runs in a bundled local Python worker connected through private pipes. There is no browser, WebView, JavaScript UI, HTTP server or listening port. The app does not open a website to display its interface.
 
 ## Make a backing track
 
-1. Install the `.pkg` from [Releases](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.1), then open **SongLab** in Applications.
+1. Install the `.pkg` from [Releases](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.2), then open **SongLab** in Applications.
 2. Choose **Добавить песню**, open an MP3, WAV, FLAC or M4A, or drop an audio file into the window. **Попробовать демо** loads an original synthesized 16-second arrangement.
 3. Keep **Сразу разделить на партии** selected. The song is separated into **vocals, guitar, bass, drums, piano and other**.
 4. Choose **Без гитары** to practise the guitar part yourself. **M** mutes a stem; **S** solos it. Sliders adjust individual gains.
@@ -39,14 +39,16 @@ Space plays/pauses; ⌘O opens import; ⌘P prints the score. Playback uses the 
 
 ## Notes and guitar tabs
 
-Open **Ноты и табы**, choose an instrument, tuning and capo, then click **Распознать ноты**. Transcribe the full song or A–B. The result displays a pitched staff and string/fret tab. Click a note to seek to it and select its event in the native note table.
+Open **Ноты и табы** and click **Получить все партии**. One operation transcribes the complete song across vocals, guitar, bass, drums, piano and other. The full score aligns instruments vertically and displays every page in continuous scrolling. Select an individual part, change the zoom or jump to a measure. Clicking a note or fret seeks to that point in the song.
 
-- Standard, Drop D, Drop C, D Standard, bass and seven-string tunings are available.
-- Edit MIDI pitch, start/end time, string and fret. Add missing notes and remove false detections. Changing a string/fret updates its pitch.
-- Save edits before exporting. MIDI preserves event timings; MusicXML exports pitched notation; TXT includes a conventional string grid and an exact event list; JSON preserves editable data.
-- **PDF / Печать** opens the macOS print panel with the full transcription. Use Save as PDF there.
+Guitar and bass have paired staff notation and tabs; piano has treble and bass staves. Verovio engraves chords, rests and ties with embedded musical glyph outlines. The score extends to the end of the audio, including silent tails. Existing transcriptions use the new layout without requiring another model run. Missing parts and partial transcriptions are labeled explicitly.
 
-Transcription is an **editable draft**. Rhythm is approximated on a 1/16 grid in 4/4. The display is a practice aid; automatic meter detection, expressive engraving, chord symbols and exact original fingering are not provided. [Detailed limitations](docs/LIMITATIONS.md).
+- Existing full-song parts and manual edits are preserved. The adjacent menu can replace all transcriptions; expanding old A–B fragments asks for confirmation.
+- Advanced options include standard, Drop D, Drop C, D Standard, bass and seven-string tunings, capo and selected-part A–B recognition.
+- Select a part to edit pitch, start/end time, string and fret, add missing notes or remove false detections. Changing string/fret updates its pitch.
+- Export the displayed score as multitrack MIDI, MusicXML with tabs or PDF. MIDI preserves event timings. Individual parts also offer TXT and JSON. Save edits before exporting.
+
+Transcription remains an **editable draft**, with rhythm quantized to 1/16 in 4/4. Drums use approximate spectral onset detection for kick, snare and hi-hat, not a separate AI model. Automatic meter detection, chord symbols and exact original fingering are not provided. [Detailed limitations](docs/LIMITATIONS.md).
 
 ## Local and free
 

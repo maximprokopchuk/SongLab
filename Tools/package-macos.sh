@@ -10,9 +10,9 @@ rm -rf "$PKG_ROOT"
 mkdir -p "$PKG_ROOT/Applications"
 ditto --noextattr --norsrc "$APP" "$PKG_ROOT/Applications/SongLab.app"
 pkgbuild --root "$PKG_ROOT" --component-plist "$TASK_ROOT/native/Components.plist" \
-  --identifier music.songlab.desktop.pkg --version 0.1.0 --install-location / \
+  --identifier music.songlab.desktop.pkg --version 0.1.0.2 --install-location / \
   --ownership recommended "$BUILD_DIR/SongLab-component.pkg"
-PACKAGE="$DIST_DIR/SongLab-0.1.0-beta.1-macOS-arm64.pkg"
+PACKAGE="$DIST_DIR/SongLab-0.1.0-beta.2-macOS-arm64.pkg"
 productbuild --distribution "$TASK_ROOT/native/Distribution.xml" \
   --resources "$TASK_ROOT/native/installer-resources" --package-path "$BUILD_DIR" "$PACKAGE"
 if [ -n "${SONGLAB_INSTALLER_IDENTITY:-}" ]; then

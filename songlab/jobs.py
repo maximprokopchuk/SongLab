@@ -9,6 +9,15 @@ class Cancelled(Exception):
     pass
 
 
+class ProgressRange:
+    def __init__(self, parent, start, end):
+        self.parent, self.start, self.end = parent, start, end
+    def check(self):
+        self.parent.check()
+    def report(self, progress, message):
+        self.parent.report(self.start + (self.end - self.start) * progress / 100, message)
+
+
 class Job:
     def __init__(self, kind, project_id=None):
         self.id = uuid.uuid4().hex

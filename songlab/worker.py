@@ -8,7 +8,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
-from . import __version__, audio, jobs, notation, storage
+from . import __version__, audio, engraving, jobs, notation, storage
 
 OUTPUT = sys.stdout
 OUTPUT_LOCK = threading.Lock()
@@ -35,7 +35,14 @@ class WorkerJob(jobs.Job):
 
 
 def public_project(item):
-    return {**item, "directory": str(storage.project_dir(item["id"]))}
+    summaries = {stem: dict(summary) for stem, summary in item["transcriptions"].items()}
+    for stem, summary in summaries.items():
+        if "full" not in summary:
+            path = notation.transcription_path(item["id"], stem)
+            if path.exists():
+                data = json.loads(path.read_text())
+                summary["full"] = data.get("start", 0) <= .05 and data.get("end", item["duration"]) >= item["duration"] - .05
+    return {**item, "transcriptions": summaries, "directory": str(storage.project_dir(item["id"]))}
 
 
 def settings(project_id, changes):
@@ -132,6 +139,11 @@ def execute(job, command, payload):
         if payload["stem"] not in audio.STEMS + ["original"]:
             raise ValueError("Неизвестная партия")
         return notation.transcribe(job, project_id, payload)
+    if command == "transcribe_all":
+        notation.transcribe_all(jobs.ProgressRange(job, 0, 85), project_id, payload)
+        return score_document(jobs.ProgressRange(job, 85, 100), project_id, payload.get("selected", "all"))
+    if command == "score_document":
+        return score_document(job, project_id, payload.get("stem", "all"))
     if command == "notation":
         return notation.view(project_id, payload["stem"])
     if command == "edit_notes":
@@ -148,12 +160,21 @@ def execute(job, command, payload):
     if command == "export_notation":
         if payload["format"] not in ("mid", "musicxml", "txt", "json"):
             raise ValueError("Неизвестный формат")
-        path = notation.export(project_id, payload["stem"], payload["format"])
+        if payload["stem"] == "all" or payload["format"] in ("mid", "musicxml"):
+            path = engraving.export(project_id, payload["stem"], payload["format"])
+        else:
+            path = notation.export(project_id, payload["stem"], payload["format"])
         return {"path": str(path), "name": path.name}
     if command == "delete":
         shutil.rmtree(storage.project_dir(project_id))
         return {"ok": True}
     raise ValueError("Неизвестная команда")
+
+
+def score_document(job, project_id, stem):
+    document = engraving.render(job, project_id, stem)
+    score = notation.view(project_id, stem) if stem != "all" and notation.transcription_path(project_id, stem).exists() else None
+    return {"engraving": document, "score": score, "project": public_project(storage.load(project_id))}
 
 
 def main():

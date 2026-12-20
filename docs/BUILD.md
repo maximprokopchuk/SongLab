@@ -23,7 +23,7 @@ PYTHONPATH=. Build/venv/bin/python -m pytest tests -q
 SONGLAB_AI_TESTS=1 PYTHONPATH=. Build/venv/bin/python -m pytest tests -q
 ```
 
-Вторая команда включает настоящий Demucs и Basic Pitch и при первом запуске скачает вес Demucs. Проверяются спектр и длительность после изменения высоты/скорости, mute/громкость/обрезка при экспорте, MP3, аппликатуры, капо, MIDI, MusicXML и протокол закрытого вычислительного процесса.
+Вторая команда включает настоящий Demucs и Basic Pitch и при первом запуске скачает вес Demucs. Проверяются спектр и длительность после изменения высоты/скорости, mute/громкость/обрезка при экспорте, MP3, аппликатуры, капо, MIDI, MusicXML, всю длину партитуры, паузы/аккорды/лиги, пакетное распознавание шести партий, PNG-листы и протокол закрытого вычислительного процесса.
 
 ## Проверки нативного звука
 
@@ -41,7 +41,9 @@ Build/NativeAudioTests
 Tools/build-macos.sh
 ```
 
-Результат: `Build/SongLab.app`, `Installers/SongLab-0.1.0-beta.1-macOS-arm64.pkg` и `SHA256SUMS.txt`. Скрипт компилирует SwiftUI/AppKit приложение, включает автономный CPython 3.11, зависимости, FFmpeg, Basic Pitch ONNX и официальный вес Demucs. Проверяет встроенный runtime и обе модели, подписывает приложение ad hoc и собирает пакет для `/Applications`.
+Headless проверка PDF: `swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/ScorePDF.swift tests/NativeScoreTests.swift -o Build/NativeScoreTests && Build/NativeScoreTests`.
+
+Результат: `Build/SongLab.app`, `Installers/SongLab-0.1.0-beta.2-macOS-arm64.pkg` и `SHA256SUMS.txt`. Скрипт компилирует SwiftUI/AppKit приложение, включает автономный CPython 3.11, зависимости, FFmpeg, Basic Pitch ONNX и официальный вес Demucs. Проверяет встроенный runtime и обе модели, подписывает приложение ad hoc и собирает пакет для `/Applications`.
 
 Пакет проверяет архитектуру arm64 и macOS 14+. `BundleIsRelocatable=false` фиксирует установку в `/Applications/SongLab.app`. Приложение на машине сборки не устанавливается и не запускается. Команда `Tools/package-macos.sh path/to/SongLab.app` позволяет упаковать уже собранное приложение.
 
@@ -59,7 +61,7 @@ Build/venv/bin/python Tools/verify-bundle.py Build/SongLab.app --data-dir Build/
 
 - `native/` — SwiftUI/AppKit интерфейс, AVAudioEngine, рисование волн/нот и нативная таблица редактора.
 - `songlab/worker.py` — JSON-lines через stdin/stdout между приложением и локальным вычислительным процессом. Нет HTTP, WebKit и браузера.
-- `songlab/audio.py` — разделение и DSP; `notation.py` — распознавание, аппликатуры и экспорт; `storage.py` — локальные проекты.
+- `songlab/audio.py` — разделение и DSP; `notation.py` — распознавание, аппликатуры и экспорт; `engraving.py` — полная партитура, MusicXML, Verovio и resvg; `storage.py` — локальные проекты.
 - `songlab/assets/demo.wav` — оригинальная синтезированная демо-песня.
 - `tests/`, `Tools/`, `Licences/` — проверки, сборка и лицензии.
 
