@@ -1,0 +1,23 @@
+name: Build macOS installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Build standalone app and PKG with local models
+        run: Tools/build-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SongLab-macOS-arm64
+          path: |
+            Installers/*.pkg
+            Installers/SHA256SUMS.txt
+          retention-days: 14

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>SongLab 0.1.0 Beta 1</title>
+  <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+  <welcome file="Welcome.html" mime-type="text/html"/>
+  <volume-check script="true"><allowed-os-versions><os-version min="14.0"/></allowed-os-versions></volume-check>
+  <choices-outline><line choice="songlab"/></choices-outline>
+  <choice id="songlab" title="SongLab" visible="false"><pkg-ref id="music.songlab.desktop.pkg"/></choice>
+  <pkg-ref id="music.songlab.desktop.pkg" version="0.1.0" auth="Root">SongLab-component.pkg</pkg-ref>
+</installer-gui-script>

@@ -1,0 +1,659 @@
+[
+  {
+    "name": "audioread",
+    "version": "3.1.0",
+    "license": "MIT",
+    "files": [
+      "packages/audioread/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "basic-pitch",
+    "version": "0.4.0",
+    "license": "See package license",
+    "files": [
+      "packages/basic-pitch/LICENSE",
+      "packages/basic-pitch/NOTICE"
+    ]
+  },
+  {
+    "name": "certifi",
+    "version": "2026.11.20",
+    "license": "MPL-2.0",
+    "files": [
+      "packages/certifi/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "cffi",
+    "version": "2.1.1",
+    "license": "MIT-0",
+    "files": [
+      "packages/cffi/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "chardet",
+    "version": "7.7.0",
+    "license": "0BSD",
+    "files": [
+      "packages/chardet/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "charset-normalizer",
+    "version": "3.5.3",
+    "license": "MIT",
+    "files": [
+      "packages/charset-normalizer/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "click",
+    "version": "8.5.1",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/click/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "cloudpickle",
+    "version": "3.1.3",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/cloudpickle/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "contourpy",
+    "version": "1.3.3",
+    "license": "BSD 3-Clause License\n\n Copyright (c) 2021-2025, ContourPy Developers.\n All rights reserved.\n\n Redistribution and use in source and binary forms, with or without\n modification, are permitted provided that the following conditions are met:\n\n 1. Redistributions of source code must retain the above copyright notice, this\n    list of conditions and the following disclaimer.\n\n 2. Redistributions in binary form must reproduce the above copyright notice,\n    this list of conditions and the following disclaimer in the documentation\n    and/or other materials provided with the distribution.\n\n 3. Neither the name of the copyright holder nor the names of its\n    contributors may be used to endorse or promote products derived from\n    this software without specific prior written permission.\n\n THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\n AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\n IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\n DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\n FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\n DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\n SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\n CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\n OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\n OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n",
+    "files": [
+      "packages/contourpy/LICENSE"
+    ]
+  },
+  {
+    "name": "cycler",
+    "version": "0.12.1",
+    "license": "Copyright (c) 2015, matplotlib project\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the matplotlib project nor the names of its\n  contributors may be used to endorse or promote products derived from\n  this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+    "files": [
+      "packages/cycler/LICENSE"
+    ]
+  },
+  {
+    "name": "decorator",
+    "version": "5.3.2",
+    "license": "BSD-2-Clause",
+    "files": [
+      "packages/decorator/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "demucs",
+    "version": "4.0.1",
+    "license": "MIT License",
+    "files": [
+      "packages/demucs/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "dora_search",
+    "version": "0.1.13",
+    "license": "MIT",
+    "files": [
+      "packages/dora_search/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "einops",
+    "version": "0.8.2",
+    "license": "MIT",
+    "files": [
+      "packages/einops/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "filelock",
+    "version": "4.7.0",
+    "license": "MIT",
+    "files": [
+      "packages/filelock/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "flatbuffers",
+    "version": "26.12.11",
+    "license": "Apache 2.0",
+    "files": [
+      "packages/flatbuffers/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "fonttools",
+    "version": "4.69.1",
+    "license": "MIT",
+    "files": [
+      "packages/fonttools/licenses/LICENSE",
+      "packages/fonttools/licenses/LICENSE.external"
+    ]
+  },
+  {
+    "name": "fsspec",
+    "version": "2026.9.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/fsspec/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "idna",
+    "version": "3.22",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/idna/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "imageio-ffmpeg",
+    "version": "0.8.2",
+    "license": "BSD-2-Clause",
+    "files": [
+      "packages/imageio-ffmpeg/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "importlib_resources",
+    "version": "7.1.0",
+    "license": "Apache-2.0",
+    "files": [
+      "packages/importlib_resources/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "Jinja2",
+    "version": "3.1.6",
+    "license": "See package license",
+    "files": [
+      "packages/Jinja2/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "joblib",
+    "version": "1.6.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/joblib/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "jsonpickle",
+    "version": "4.1.4",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/jsonpickle/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "julius",
+    "version": "0.2.8",
+    "license": "MIT License",
+    "files": [
+      "packages/julius/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "kiwisolver",
+    "version": "1.5.1",
+    "license": "=========================\n The Kiwi licensing terms\n=========================\nKiwi is licensed under the terms of the Modified BSD License (also known as\nNew or Revised BSD), as follows:\n\nCopyright (c) 2013-2026, Nucleic Development Team\n\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\nRedistributions of source code must retain the above copyright notice, this\nlist of conditions and the following disclaimer.\n\nRedistributions in binary form must reproduce the above copyright notice, this\nlist of conditions and the following disclaimer in the documentation and/or\nother materials provided with the distribution.\n\nNeither the name of the Nucleic Development Team nor the names of its\ncontributors may be used to endorse or promote products derived from this\nsoftware without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND\nANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED\nWARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\nAbout Kiwi\n----------\nChris Colbert began the Kiwi project in December 2013 in an effort to\ncreate a blisteringly fast UI constraint solver. Chris is still the\nproject lead.\n\nThe Nucleic Development Team is the set of all contributors to the Nucleic\nproject and its subprojects.\n\nThe core team that coordinates development on GitHub can be found here:\nhttp://github.com/nucleic. The current team consists of:\n\n* Chris Colbert\n\nOur Copyright Policy\n--------------------\nNucleic uses a shared copyright model. Each contributor maintains copyright\nover their contributions to Nucleic. But, it is important to note that these\ncontributions are typically only changes to the repositories. Thus, the Nucleic\nsource code, in its entirety is not the copyright of any single person or\ninstitution. Instead, it is the collective copyright of the entire Nucleic\nDevelopment Team. If individual contributors want to maintain a record of what\nchanges/contributions they have specific copyright on, they should indicate\ntheir copyright in the commit message of the change, when they commit the\nchange to one of the Nucleic repositories.\n\nWith this in mind, the following banner should be used in any source code file\nto indicate the copyright and license terms:\n\n#-------------------------------------------------------------",
+    "files": [
+      "packages/kiwisolver/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "lameenc",
+    "version": "1.9.0",
+    "license": "LGPL-3.0-or-later",
+    "files": [
+      "packages/lameenc/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "lazy-loader",
+    "version": "0.6",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/lazy-loader/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "librosa",
+    "version": "0.11.0",
+    "license": "ISC",
+    "files": [
+      "packages/librosa/LICENSE.md"
+    ]
+  },
+  {
+    "name": "llvmlite",
+    "version": "0.50.0",
+    "license": "BSD-2-Clause AND Apache-2.0 WITH LLVM-exception",
+    "files": [
+      "packages/llvmlite/licenses/LICENSE",
+      "packages/llvmlite/licenses/LICENSE.thirdparty"
+    ]
+  },
+  {
+    "name": "MarkupSafe",
+    "version": "3.0.4",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/MarkupSafe/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "matplotlib",
+    "version": "3.11.2",
+    "license": "License agreement for matplotlib versions 1.3.0 and later\n =========================================================\n\n 1. This LICENSE AGREEMENT is between the Matplotlib Development Team\n (\"MDT\"), and the Individual or Organization (\"Licensee\") accessing and\n otherwise using matplotlib software in source or binary form and its\n associated documentation.\n\n 2. Subject to the terms and conditions of this License Agreement, MDT\n hereby grants Licensee a nonexclusive, royalty-free, world-wide license\n to reproduce, analyze, test, perform and/or display publicly, prepare\n derivative works, distribute, and otherwise use matplotlib\n alone or in any derivative version, provided, however, that MDT's\n License Agreement and MDT's notice of copyright, i.e., \"Copyright (c)\n 2012- Matplotlib Development Team; All Rights Reserved\" are retained in\n matplotlib  alone or in any derivative version prepared by\n Licensee.\n\n 3. In the event Licensee prepares a derivative work that is based on or\n incorporates matplotlib or any part thereof, and wants to\n make the derivative work available to others as provided herein, then\n Licensee hereby agrees to include in any such work a brief summary of\n the changes made to matplotlib .\n\n 4. MDT is making matplotlib available to Licensee on an \"AS\n IS\" basis.  MDT MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR\n IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, MDT MAKES NO AND\n DISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS\n FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF MATPLOTLIB\n WILL NOT INFRINGE ANY THIRD PARTY RIGHTS.\n\n 5. MDT SHALL NOT BE LIABLE TO LICENSEE OR ANY OTHER USERS OF MATPLOTLIB\n  FOR ANY INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES OR\n LOSS AS A RESULT OF MODIFYING, DISTRIBUTING, OR OTHERWISE USING\n MATPLOTLIB , OR ANY DERIVATIVE THEREOF, EVEN IF ADVISED OF\n THE POSSIBILITY THEREOF.\n\n 6. This License Agreement will automatically terminate upon a material\n breach of its terms and conditions.\n\n 7. Nothing in this License Agreement shall be deemed to create any\n relationship of agency, partnership, or joint venture between MDT and\n Licensee.  This License Agreement does not grant permission to use MDT\n trademarks or trade name in a trademark sense to endorse or promote\n products or services of Licensee, or any third party.\n\n 8. By copying, installing or otherwise using matplotlib ,\n Licensee agrees to be bound by the terms and conditions of this License\n Agreement.\n\n License agreement for matplotlib versions prior to 1.3.0\n ========================================================\n\n 1. This LICENSE AGREEMENT is between John D. Hunter (\"JDH\"), and the\n Individual or Organization (\"Licensee\") accessing and otherwise using\n matplotlib software in source or binary form and its associated\n documentation.\n\n 2. Subject to the terms and conditions of this License Agreement, JDH\n hereby grants Licensee a nonexclusive, royalty-free, world-wide license\n to reproduce, analyze, test, perform and/or d",
+    "files": [
+      "packages/matplotlib/LICENSE"
+    ]
+  },
+  {
+    "name": "mido",
+    "version": "1.3.3",
+    "license": "MIT",
+    "files": [
+      "packages/mido/LICENSE"
+    ]
+  },
+  {
+    "name": "mir_eval",
+    "version": "0.8.2",
+    "license": "MIT",
+    "files": [
+      "packages/mir_eval/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "more-itertools",
+    "version": "11.2.1",
+    "license": "MIT",
+    "files": [
+      "packages/more-itertools/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "mpmath",
+    "version": "1.3.0",
+    "license": "BSD",
+    "files": [
+      "packages/mpmath/LICENSE"
+    ]
+  },
+  {
+    "name": "msgpack",
+    "version": "1.2.4",
+    "license": "Apache-2.0",
+    "files": [
+      "packages/msgpack/licenses/COPYING"
+    ]
+  },
+  {
+    "name": "music21",
+    "version": "9.9.2",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/music21/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "narwhals",
+    "version": "2.31.0",
+    "license": "MIT",
+    "files": [
+      "packages/narwhals/licenses/LICENSE.md"
+    ]
+  },
+  {
+    "name": "networkx",
+    "version": "3.6.1",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/networkx/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "numba",
+    "version": "0.68.1",
+    "license": "BSD",
+    "files": [
+      "packages/numba/licenses/LICENSE",
+      "packages/numba/licenses/LICENSES.third-party"
+    ]
+  },
+  {
+    "name": "numpy",
+    "version": "1.26.4",
+    "license": "Copyright (c) 2005-2023, NumPy Developers.\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are\nmet:\n\n    * Redistributions of source code must retain the above copyright\n       notice, this list of conditions and the following disclaimer.\n\n    * Redistributions in binary form must reproduce the above\n       copyright notice, this list of conditions and the following\n       disclaimer in the documentation and/or other materials provided\n       with the distribution.\n\n    * Neither the name of the NumPy Developers nor the names of any\n       contributors may be used to endorse or promote products derived\n       from this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT\nOWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,\nSPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT\nLIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\nDATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY\nTHEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n----\n\nThe NumPy repository and source distributions bundle several libraries that are\ncompatibly licensed.  We list these here.\n\nName: lapack-lite\nFiles: numpy/linalg/lapack_lite/*\nLicense: BSD-3-Clause\n  For details, see numpy/linalg/lapack_lite/LICENSE.txt\n\nName: tempita\nFiles: tools/npy_tempita/*\nLicense: MIT\n  For details, see tools/npy_tempita/license.txt\n\nName: dragon4\nFiles: numpy/core/src/multiarray/dragon4.c\nLicense: MIT\n  For license text, see numpy/core/src/multiarray/dragon4.c\n\nName: libdivide\nFiles: numpy/core/include/numpy/libdivide/*\nLicense: Zlib\n  For license text, see numpy/core/include/numpy/libdivide/LICENSE.txt\n\n\nNote that the following files are vendored in the repository and sdist but not\ninstalled in built numpy packages:\n\nName: Meson\nFiles: vendored-meson/meson/*\nLicense: Apache 2.0\n  For license text, see vendored-meson/meson/COPYING\n\nName: spin\nFiles: .spin/cmds.py\nLicense: BSD-3\n  For license text, see .spin/LICENSE\n\n----\n\nThis binary distribution of NumPy also bundles the following software:\n\nName: OpenBLAS\nFiles: numpy/.dylibs/libopenblas*.so\nDescription: bundled as a dynamically linked library\nAvailability: https://github.com/OpenMathLib/OpenBLAS/\nLicense: BSD-3-Clause\n  Copyright (c) 2011-2014, The OpenBLAS Project\n  All rights reserved.\n\n  Redistribution and use in source and binary forms, with or without\n  modification, are permitted provided that the following conditions are\n  met:\n\n     1. Redistr",
+    "files": [
+      "packages/numpy/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "omegaconf",
+    "version": "2.4.0",
+    "license": "See package license",
+    "files": [
+      "packages/omegaconf/licenses/ATTRIBUTION/LICENSE-antlr4",
+      "packages/omegaconf/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "onnxruntime",
+    "version": "1.32.0",
+    "license": "MIT License",
+    "files": []
+  },
+  {
+    "name": "opentelemetry-api",
+    "version": "1.46.2",
+    "license": "Apache-2.0",
+    "files": [
+      "packages/opentelemetry-api/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "openunmix",
+    "version": "1.3.0",
+    "license": "MIT",
+    "files": [
+      "packages/openunmix/LICENSE"
+    ]
+  },
+  {
+    "name": "packaging",
+    "version": "26.4",
+    "license": "Apache-2.0 OR BSD-2-Clause",
+    "files": [
+      "packages/packaging/licenses/LICENSE",
+      "packages/packaging/licenses/LICENSE.APACHE",
+      "packages/packaging/licenses/LICENSE.BSD"
+    ]
+  },
+  {
+    "name": "pillow",
+    "version": "13.0.0",
+    "license": "MIT-CMU",
+    "files": [
+      "packages/pillow/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "platformdirs",
+    "version": "4.16.0",
+    "license": "MIT",
+    "files": [
+      "packages/platformdirs/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pooch",
+    "version": "1.9.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/pooch/licenses/AUTHORS.md",
+      "packages/pooch/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "pretty_midi",
+    "version": "0.2.11.post0",
+    "license": "MIT",
+    "files": [
+      "packages/pretty_midi/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "protobuf",
+    "version": "7.37.1",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/protobuf/LICENSE"
+    ]
+  },
+  {
+    "name": "pycparser",
+    "version": "3.12",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/pycparser/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "Pygments",
+    "version": "2.21.0",
+    "license": "BSD-2-Clause",
+    "files": [
+      "packages/Pygments/licenses/AUTHORS",
+      "packages/Pygments/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "pyparsing",
+    "version": "3.3.4",
+    "license": "MIT",
+    "files": [
+      "packages/pyparsing/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "python-dateutil",
+    "version": "4.0.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/python-dateutil/licenses/AUTHORS.md",
+      "packages/python-dateutil/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "PyYAML",
+    "version": "6.0.5",
+    "license": "MIT",
+    "files": [
+      "packages/PyYAML/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "requests",
+    "version": "2.34.2",
+    "license": "Apache-2.0",
+    "files": [
+      "packages/requests/licenses/LICENSE",
+      "packages/requests/licenses/NOTICE"
+    ]
+  },
+  {
+    "name": "resampy",
+    "version": "0.4.2",
+    "license": "ISC",
+    "files": [
+      "packages/resampy/LICENSE.md"
+    ]
+  },
+  {
+    "name": "retrying",
+    "version": "1.4.2",
+    "license": "Apache-2.0",
+    "files": [
+      "packages/retrying/licenses/LICENSE.txt",
+      "packages/retrying/licenses/NOTICE.txt"
+    ]
+  },
+  {
+    "name": "scikit-learn",
+    "version": "1.9.1",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/scikit-learn/licenses/COPYING"
+    ]
+  },
+  {
+    "name": "scipy",
+    "version": "1.17.1",
+    "license": "Copyright (c) 2001-2002 Enthought, Inc. 2003, SciPy Developers.\n All rights reserved.\n\n Redistribution and use in source and binary forms, with or without\n modification, are permitted provided that the following conditions\n are met:\n\n 1. Redistributions of source code must retain the above copyright\n    notice, this list of conditions and the following disclaimer.\n\n 2. Redistributions in binary form must reproduce the above\n    copyright notice, this list of conditions and the following\n    disclaimer in the documentation and/or other materials provided\n    with the distribution.\n\n 3. Neither the name of the copyright holder nor the names of its\n    contributors may be used to endorse or promote products derived\n    from this software without specific prior written permission.\n\n THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\n LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\n A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT\n OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,\n SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT\n LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\n DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY\n THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\n OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\n ----\n\n This binary distribution of SciPy can also bundle the following software\n (depending on the build):\n\n\n Name: OpenBLAS\n Files: scipy/.dylibs/libscipy_openblas*.so\n Description: bundled as a dynamically linked library\n Availability: https://github.com/OpenMathLib/OpenBLAS/\n License: BSD-3-Clause\n   Copyright (c) 2011-2014, The OpenBLAS Project\n   All rights reserved.\n\n   Redistribution and use in source and binary forms, with or without\n   modification, are permitted provided that the following conditions are\n   met:\n\n      1. Redistributions of source code must retain the above copyright\n         notice, this list of conditions and the following disclaimer.\n\n      2. Redistributions in binary form must reproduce the above copyright\n         notice, this list of conditions and the following disclaimer in\n         the documentation and/or other materials provided with the\n         distribution.\n      3. Neither the name of the OpenBLAS project nor the names of\n         its contributors may be used to endorse or promote products\n         derived from this software without specific prior written\n         permission.\n\n   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\n   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\n   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE\n   ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS",
+    "files": [
+      "packages/scipy/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "setuptools",
+    "version": "80.9.0",
+    "license": "MIT",
+    "files": [
+      "packages/setuptools/licenses/LICENSE",
+      "packages/setuptools/_vendor/autocommand-2.2.2.dist-info/LICENSE",
+      "packages/setuptools/_vendor/backports.tarfile-1.2.0.dist-info/LICENSE",
+      "packages/setuptools/_vendor/importlib_metadata-8.0.0.dist-info/LICENSE",
+      "packages/setuptools/_vendor/inflect-7.3.1.dist-info/LICENSE",
+      "packages/setuptools/_vendor/jaraco.collections-5.1.0.dist-info/LICENSE",
+      "packages/setuptools/_vendor/jaraco.context-5.3.0.dist-info/LICENSE",
+      "packages/setuptools/_vendor/jaraco.functools-4.0.1.dist-info/LICENSE",
+      "packages/setuptools/_vendor/jaraco.text-3.12.1.dist-info/LICENSE",
+      "packages/setuptools/_vendor/more_itertools-10.3.0.dist-info/LICENSE",
+      "packages/setuptools/_vendor/packaging-24.2.dist-info/LICENSE",
+      "packages/setuptools/_vendor/packaging-24.2.dist-info/LICENSE.APACHE",
+      "packages/setuptools/_vendor/packaging-24.2.dist-info/LICENSE.BSD",
+      "packages/setuptools/_vendor/platformdirs-4.2.2.dist-info/licenses/LICENSE",
+      "packages/setuptools/_vendor/tomli-2.0.1.dist-info/LICENSE",
+      "packages/setuptools/_vendor/typeguard-4.3.0.dist-info/LICENSE",
+      "packages/setuptools/_vendor/typing_extensions-4.12.2.dist-info/LICENSE",
+      "packages/setuptools/_vendor/wheel-0.45.1.dist-info/LICENSE.txt",
+      "packages/setuptools/_vendor/zipp-3.19.2.dist-info/LICENSE"
+    ]
+  },
+  {
+    "name": "six",
+    "version": "1.17.0",
+    "license": "MIT",
+    "files": [
+      "packages/six/LICENSE"
+    ]
+  },
+  {
+    "name": "soundfile",
+    "version": "0.14.0",
+    "license": "BSD 3-Clause License",
+    "files": [
+      "packages/soundfile/LICENSE"
+    ]
+  },
+  {
+    "name": "soxr",
+    "version": "1.2.0",
+    "license": "LGPL-2.1-or-later",
+    "files": [
+      "packages/soxr/licenses/COPYING.LGPL",
+      "packages/soxr/licenses/LICENSE-PFFFT.txt",
+      "packages/soxr/licenses/LICENSE-libsoxr.txt",
+      "packages/soxr/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "submitit",
+    "version": "1.5.4",
+    "license": "See package license",
+    "files": [
+      "packages/submitit/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "sympy",
+    "version": "1.13.1",
+    "license": "BSD",
+    "files": [
+      "packages/sympy/LICENSE"
+    ]
+  },
+  {
+    "name": "threadpoolctl",
+    "version": "3.8.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/threadpoolctl/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "torch",
+    "version": "2.5.1",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/torch/LICENSE",
+      "packages/torch/NOTICE"
+    ]
+  },
+  {
+    "name": "torchaudio",
+    "version": "2.5.1",
+    "license": "See package license",
+    "files": [
+      "packages/torchaudio/LICENSE"
+    ]
+  },
+  {
+    "name": "tqdm",
+    "version": "4.70.2",
+    "license": "MPL-2.0 AND MIT",
+    "files": [
+      "packages/tqdm/licenses/LICENCE"
+    ]
+  },
+  {
+    "name": "treetable",
+    "version": "0.2.6",
+    "license": "Unlicense license",
+    "files": [
+      "packages/treetable/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "typing_extensions",
+    "version": "4.16.0",
+    "license": "PSF-2.0",
+    "files": [
+      "packages/typing_extensions/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "tzdata",
+    "version": "2026.6",
+    "license": "Apache-2.0",
+    "files": [
+      "packages/tzdata/licenses/LICENSE",
+      "packages/tzdata/licenses/licenses/LICENSE_APACHE"
+    ]
+  },
+  {
+    "name": "urllib3",
+    "version": "2.8.1",
+    "license": "MIT",
+    "files": [
+      "packages/urllib3/licenses/LICENSE.txt"
+    ]
+  },
+  {
+    "name": "webcolors",
+    "version": "25.10.0",
+    "license": "BSD-3-Clause",
+    "files": [
+      "packages/webcolors/licenses/LICENSE"
+    ]
+  },
+  {
+    "name": "yt-dlp",
+    "version": "2026.12.12",
+    "license": "Unlicense",
+    "files": [
+      "packages/yt-dlp/licenses/LICENSE"
+    ]
+  }
+]

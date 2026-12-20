@@ -1,0 +1,11 @@
+Build/
+Installers/*.pkg
+Installers/SHA256SUMS.txt
+Assets/*.iconset/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+*.log
+*.egg-info/

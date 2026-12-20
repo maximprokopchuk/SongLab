@@ -1,0 +1,40 @@
+name: Functional checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+          enable-cache: true
+      - name: Install test dependencies
+        run: >-
+          uv pip install --system
+          numpy==1.26.4 setuptools==80.9.0 librosa==0.11.0
+          soundfile pretty-midi music21
+          imageio-ffmpeg pytest httpx
+      - name: Python functional checks
+        env:
+          PYTHONPATH: .
+        run: python -m pytest tests -q
+  native:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile native SwiftUI application
+        run: >-
+          swiftc -O -target arm64-apple-macosx14.0
+          -framework Cocoa -framework SwiftUI -framework AVFoundation -framework AudioToolbox -framework UniformTypeIdentifiers
+          native/*.swift -o /tmp/SongLab
+      - name: Native audio checks without GUI or device playback
+        run: |
+          swiftc -DSONGLAB_TESTS -O -framework Cocoa -framework SwiftUI -framework AVFoundation -framework AudioToolbox native/Models.swift native/AudioPlayer.swift tests/NativeAudioTests.swift -o /tmp/SongLabAudioTests
+          /tmp/SongLabAudioTests
