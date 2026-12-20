@@ -11,8 +11,9 @@ struct WaveformView: View {
             let count = min(peaks.count,max(1,Int(size.width/3))), maximum = max(0.03,peaks.max() ?? 1)
             for i in 0..<count {
                 let peak = peaks[i*peaks.count/count]
-                let height = max(1,pow(peak/maximum,0.65)*(size.height-4))
-                let rectangle = CGRect(x:Double(i)*size.width/Double(count),y:(size.height-height)/2,width:max(1,size.width/Double(count)-1),height:height)
+                let height: CGFloat = max(1,CGFloat(pow(peak/maximum,0.65))*(size.height-4))
+                let step: CGFloat = size.width/CGFloat(count)
+                let rectangle = CGRect(x:CGFloat(i)*step,y:(size.height-height)/2,width:max(1,step-1),height:height)
                 context.fill(Path(roundedRect:rectangle,cornerRadius:1),with:.color(color.opacity(0.8)))
             }
         }.accessibilityLabel("Звуковая волна")

@@ -15,16 +15,18 @@ jobs:
         with:
           python-version: '3.11'
           enable-cache: true
+      - name: Create isolated Python environment
+        run: uv venv --python 3.11 .venv
       - name: Install test dependencies
         run: >-
-          uv pip install --system
+          uv pip install --python .venv/bin/python
           numpy==1.26.4 setuptools==80.9.0 librosa==0.11.0
-          soundfile pretty-midi music21
-          imageio-ffmpeg pytest httpx
+          soundfile==0.14.0 pretty-midi==0.2.11.post0 music21==9.9.2
+          imageio-ffmpeg==0.8.2 pytest==9.2.0
       - name: Python functional checks
         env:
           PYTHONPATH: .
-        run: python -m pytest tests -q
+        run: .venv/bin/python -m pytest tests -q
   native:
     runs-on: macos-15
     steps:

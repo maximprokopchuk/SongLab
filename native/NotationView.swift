@@ -12,7 +12,7 @@ struct NotationBar: View {
         Canvas { context, size in
             let ink = Color(red:0.16,green:0.18,blue:0.14)
             let line = Color(red:0.57,green:0.60,blue:0.52)
-            let width = size.width, left = 51.0, right = width-18
+            let width = Double(size.width), left = 51.0, right = width-18
             func stroke(_ a: CGPoint, _ b: CGPoint, _ weight: Double = 0.8) {
                 var path = Path(); path.move(to:a); path.addLine(to:b)
                 context.stroke(path, with:.color(line), lineWidth:weight)
@@ -73,11 +73,11 @@ struct NotationBar: View {
         .frame(height:245)
         .background(Color(red:0.96,green:0.95,blue:0.90))
         .contentShape(Rectangle())
-        .background(GeometryReader { geometry in Color.clear.onAppear { measuredWidth = geometry.size.width }.onChange(of:geometry.size.width) { _,width in measuredWidth = width } })
+        .background(GeometryReader { geometry in Color.clear.onAppear { measuredWidth = Double(geometry.size.width) }.onChange(of:geometry.size.width) { _,width in measuredWidth = Double(width) } })
         .gesture(SpatialTapGesture().onEnded { tap in
             // Each bar's event list remains fully accessible in the native note table.
             guard !events.isEmpty else { return }
-            let fraction = max(0,min(1,(tap.location.x-51)/max(1,measuredWidth-79)))
+            let fraction: Double = max(0,min(1,(Double(tap.location.x)-51)/max(1,measuredWidth-79)))
             let target = (Double(bar)*4+fraction*4)*60/bpm
             if let closest = events.min(by: { abs($0.start-target)<abs($1.start-target) }) { onNote?(closest) }
         })
