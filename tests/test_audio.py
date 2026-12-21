@@ -97,5 +97,5 @@ def test_real_demucs_and_basic_pitch():
     original = sf.read(directory / "original.wav")[0]
     assert np.max(np.abs(sum(stems)-original)) < 1e-5
     assert all(np.isfinite(stem).all() for stem in stems)
-    result = notation.transcribe(Job("transcribe"), p["id"], {"stem": "original", "end": 2})
+    result = notation.transcribe(Job("transcribe"), p["id"], {"stem": "original", "end": 2, "engine":"basic-pitch"})
     assert any(note["pitch"] == 69 for note in result["notes"])

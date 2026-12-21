@@ -15,10 +15,10 @@ final class SongLabDelegate: NSObject, NSApplicationDelegate {
             MainView(model:model).frame(minWidth:1000,minHeight:720).tint(accent).preferredColorScheme(.dark)
                 .sheet(isPresented:$showAbout) {
                     VStack(alignment:.leading,spacing:20) {
-                        HStack(spacing:14) { Image(systemName:"waveform").font(.system(size:36)).foregroundStyle(accent); VStack(alignment:.leading,spacing:4) { Text("SongLab").font(.largeTitle).fontWeight(.semibold); Text("0.1.0 Beta 3 · macOS").foregroundStyle(.secondary) } }
+                        HStack(spacing:14) { Image(systemName:"waveform").font(.system(size:36)).foregroundStyle(accent); VStack(alignment:.leading,spacing:4) { Text("SongLab").font(.largeTitle).fontWeight(.semibold); Text("0.1.0 Beta 4 · macOS").foregroundStyle(.secondary) } }
                         Text("Твоя песня. Твой микс.").font(.title3)
                         Divider()
-                        Text("Нативный интерфейс SwiftUI/AppKit и звук AVAudioEngine.\nРазделение — Demucs htdemucs_6s.\nНоты — Spotify Basic Pitch через ONNX Runtime.").lineSpacing(7)
+                        Text("Нативный интерфейс SwiftUI/AppKit и звук AVAudioEngine.\nРазделение — Demucs htdemucs_6s.\nНоты — Dettato с уточнением по аудио.").lineSpacing(7)
                         Text("Модели включены в установщик. Ключи API и подписка не нужны. Ноты, табы и тональность — автоматическая оценка с возможностью правки.").font(.caption).foregroundStyle(.secondary)
                         HStack { Button("Папка проектов",action:model.openData); Spacer(); Button("Готово") { showAbout = false }.keyboardShortcut(.defaultAction) }
                     }.padding(30).frame(width:480)

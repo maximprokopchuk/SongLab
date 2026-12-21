@@ -129,7 +129,7 @@ struct PracticeLayout {
                 }
                 var tabTop: CGFloat?
                 if part.stringed && mode != "notes" { tabTop = local+14; local += CGFloat(part.tuning.count-1)*gap+70 }
-                if part.stem == "drums" { tabTop = local+12; local += 2*gap+68 }
+                if part.stem == "drums" { tabTop = local+12; local += 4*gap+68 }
                 let height = max(90,local+8)
                 lanes.append(PracticeLane(partIndex:partIndex,rect:CGRect(x:20,y:laneY,width:width-40,height:height),tabTop:tabTop,staves:staves))
                 laneY += height+10

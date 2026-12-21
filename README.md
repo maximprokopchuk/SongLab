@@ -6,9 +6,9 @@
 
 A native Mac workspace for complete songs: separate instruments, create a backing track, change the key and tempo, and work through editable notes and guitar tabs.
 
-**[Download the macOS PKG](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.3)** · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md) · [Build](docs/BUILD.md) · [Issues](https://github.com/maximprokopchuk/SongLab/issues/new)
+**[Download the macOS PKG](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.4)** · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md) · [Build](docs/BUILD.md) · [Issues](https://github.com/maximprokopchuk/SongLab/issues/new)
 
-**0.1.0 Beta 3 · macOS 14+ · Apple Silicon (M1 or newer).** The installer includes the app, Python runtime, audio tools and both AI models. No Python installation, API keys, paid services or subscriptions are required. The interface is currently in Russian.
+**0.1.0 Beta 4 · macOS 14+ · Apple Silicon (M1 or newer).** The installer includes the app, Python runtime, audio tools and the local AI models. No Python installation, API keys, paid services or subscriptions are required. The interface is currently in Russian.
 
 ## Native macOS
 
@@ -20,7 +20,7 @@ AI processing runs in a bundled local Python worker connected through private pi
 
 ## Make a backing track
 
-1. Install the `.pkg` from [Releases](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.3), then open **SongLab** in Applications.
+1. Install the `.pkg` from [Releases](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.4), then open **SongLab** in Applications.
 2. Choose **Добавить песню**, open an MP3, WAV, FLAC or M4A, or drop an audio file into the window. **Попробовать демо** loads an original synthesized 16-second arrangement.
 3. Keep **Сразу разделить на партии** selected. The song is separated into **vocals, guitar, bass, drums, piano and other**.
 4. Choose **Без гитары** to practise the guitar part yourself. **M** mutes a stem; **S** solos it. Sliders adjust individual gains.
@@ -41,6 +41,8 @@ Space plays/pauses; ⌘O opens import; ⌘P prints the score. Playback uses the 
 
 ## Notes and guitar tabs
 
+**After upgrading, click «Распознать новой моделью…».** Saved Basic Pitch results remain until you explicitly replace them. The app asks before replacing manual edits.
+
 Open **Ноты и табы** and click **Получить все партии** to process all six stems for the whole song. The practice screen is a native interactive tab player with measures that wrap to the viewport width.
 
 - **Все партии** displays all recognized instruments together; the selector and track list switch to one part. Missing transcriptions remain listed without adding empty staves. M/S control the audio mix.
@@ -50,11 +52,11 @@ Open **Ноты и табы** and click **Получить все партии**
 - Advanced controls include tuning, capo, model threshold and selected-part A–B transcription. Existing full-song parts and manual edits are preserved; replacement and fragment expansion ask for confirmation.
 - Export MIDI with exact event times, MusicXML, TXT or JSON. Verovio prepares the print score only when PDF export or printing is requested.
 
-Transcription remains an **editable draft**, with display rhythm quantized to 1/16 in 4/4. Drums are approximate kick/snare/hi-hat onset detection. Model accuracy has not changed in this version. [Detailed limitations](docs/LIMITATIONS.md).
+Transcription remains an **editable draft**, with display rhythm quantized to 1/16 in 4/4. Dettato 2.0.1 now provides note transcription with evidence repair and a dedicated drum model. Errors remain; see the [measured comparison and its limits](docs/TRANSCRIPTION-QUALITY.md). [Detailed limitations](docs/LIMITATIONS.md).
 
 ## Local and free
 
-Demucs `htdemucs_6s` separates instruments. Spotify Basic Pitch runs with ONNX Runtime for note transcription. librosa handles pitch/tempo DSP, and bundled FFmpeg handles audio decoding and MP3 output. Both models are included in the installer.
+Demucs `htdemucs_6s` separates instruments. Dettato transcribes pitched stems with its transcriber and evidence repairer; its dedicated drum model replaces the spectral detector. Basic Pitch remains for compatibility and comparisons. librosa handles pitch/tempo DSP, and bundled FFmpeg handles audio decoding and MP3 output. All weights are included; local MPS acceleration is used on Apple Silicon.
 
 Audio files work without a network connection. YouTube import needs internet and can fail when YouTube restricts access. SongLab does not import cookies, use accounts, or bypass protected access; use an audio file when a URL cannot be retrieved.
 

@@ -142,6 +142,7 @@ struct PracticePart: Codable, Identifiable {
     var semitones: Int?
     var start: Double?
     var end: Double?
+    var model: String?
     var id: String { stem }
     var stringed: Bool { stem == "guitar" || stem == "bass" }
     var score: Score { Score(stem:stem,notes:notes,tuning:tuning,capo:capo,max_fret:max_fret,semitones:semitones,start:start,end:end,draft:true) }

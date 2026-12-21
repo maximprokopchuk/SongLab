@@ -68,7 +68,8 @@ try:
     print("Bundled native player event document: verified", flush=True)
     score = request("transcribe", {"project_id": pid, "stem": "guitar", "end": 4})
     assert score["notes"], score
-    print("Bundled Basic Pitch:", len(score["notes"]), "notes", flush=True)
+    assert score["model"].startswith("Dettato")
+    print("Bundled Dettato:", len(score["notes"]), "notes", flush=True)
     project = request("render", {"project_id": pid, "semitones": 2, "tempo": 0.8})
     assert len(project["render"]) == 6 and project["settings"]["tempo"] == 0.8
     transposed = request("notation", {"project_id": pid, "stem": "guitar"})
@@ -85,6 +86,9 @@ try:
     for fmt in ("mid", "musicxml"):
         result = request("export_notation", {"project_id": pid, "stem": "all", "format": fmt})
         assert Path(result["path"]).stat().st_size > 100
+    native_document = request("transcribe_all", {"project_id":pid,"presentation":"practice"})
+    assert len(native_document["parts"]) == 6 and all(p["ready"] and p["full"] and p["model"].startswith("Dettato") for p in native_document["parts"])
+    (args.data_dir / "practice-preview.json").write_text(json.dumps(native_document))
     print("Bundled MP3 and MusicXML exports: verified", flush=True)
     process.stdin.write('{"command":"shutdown"}\n')
     process.stdin.flush()

@@ -84,6 +84,9 @@ def transcription_path(project_id, stem):
 
 
 def transcribe(job, project_id, options):
+    if options.get("engine", "dettato") != "basic-pitch":
+        from . import neural_notes
+        return neural_notes.transcribe(job, project_id, options)
     import soundfile as sf
     project = storage.load(project_id)
     directory = storage.project_dir(project_id)

@@ -9,6 +9,13 @@ struct PracticeHit {
 }
 
 enum PracticePainter {
+    static func drumLane(_ pitch: Int) -> Int {
+        if [35,36].contains(pitch) { return 4 }
+        if [37,38,39,40].contains(pitch) { return 3 }
+        if [41,43,45,47,48,50].contains(pitch) { return 2 }
+        if [42,44,46].contains(pitch) { return 1 }
+        return 0
+    }
     static let ink = NSColor(calibratedWhite:0.12,alpha:1)
     static let mutedInk = NSColor(calibratedWhite:0.48,alpha:1)
     static let grid = NSColor(calibratedWhite:0.75,alpha:1)
@@ -29,7 +36,7 @@ enum PracticePainter {
                 let x=cell.x(Double(atom.tick)), time=max(atom.event.start,Double(cell.measure.number*16+atom.tick)*15/layout.bpm)
                 if let top=lane.tabTop {
                     let y: CGFloat
-                    if part.stem == "drums" { y=lane.rect.minY+top+CGFloat([42,38,36].firstIndex(of:atom.event.pitch) ?? 1)*layout.gap }
+                    if part.stem == "drums" { y=lane.rect.minY+top+CGFloat(drumLane(atom.event.pitch))*layout.gap }
                     else if let string=atom.event.string, string>0 && string<=part.tuning.count, atom.event.fret != nil { y=lane.rect.minY+top+CGFloat(string-1)*layout.gap }
                     else { y=lane.rect.minY+top+CGFloat(part.tuning.count)*layout.gap+5 }
                     result.append(PracticeHit(rect:CGRect(x:x-13,y:y-10,width:26,height:20),atom:atom,stem:part.stem,time:time))
@@ -93,12 +100,12 @@ enum PracticePainter {
                     let atoms=cell.measure.atoms[lane.partIndex]
                     let groups=Dictionary(grouping:atoms,by:\.tick).sorted { $0.key<$1.key }.map { ($0.key,$0.value) }
                     if let tab=lane.tabTop {
-                        let drum=part.stem == "drums", strings=drum ? 3:part.tuning.count, y=lane.rect.minY+tab
+                        let drum=part.stem == "drums", strings=drum ? 5:part.tuning.count, y=lane.rect.minY+tab
                         for string in 0..<strings {
                             let yy=y+CGFloat(string)*layout.gap
                             line(CGPoint(x:cell.rect.minX,y:yy),CGPoint(x:cell.rect.maxX,y:yy),color:grid)
                             if cell.measure.number == row.cells.first?.measure.number {
-                                text(drum ? ["HH","SN","BD"][string]:noteName(part.tuning[strings-1-string]+part.capo),x:78,y:yy-6,size:9,color:mutedInk,centered:true)
+                                text(drum ? ["CYM","HH","TOM","SN","BD"][string]:noteName(part.tuning[strings-1-string]+part.capo),x:78,y:yy-6,size:9,color:mutedInk,centered:true)
                             }
                         }
                         line(CGPoint(x:cell.rect.minX,y:y),CGPoint(x:cell.rect.minX,y:y+CGFloat(strings-1)*layout.gap),color:color,width:1)
@@ -111,8 +118,8 @@ enum PracticePainter {
                                 for atom in group.sorted(by: { $0.event.velocity>$1.event.velocity }) {
                                     let x=cell.x(Double(atom.tick)), event=atom.event
                                     if drum {
-                                        let yy=y+CGFloat([42,38,36].firstIndex(of:event.pitch) ?? 1)*layout.gap
-                                        if event.pitch == 42 { line(CGPoint(x:x-4,y:yy-4),CGPoint(x:x+4,y:yy+4),color:color,width:1.5); line(CGPoint(x:x-4,y:yy+4),CGPoint(x:x+4,y:yy-4),color:color,width:1.5) }
+                                        let yy=y+CGFloat(drumLane(event.pitch))*layout.gap
+                                        if drumLane(event.pitch)<=1 { line(CGPoint(x:x-4,y:yy-4),CGPoint(x:x+4,y:yy+4),color:color,width:1.5); line(CGPoint(x:x-4,y:yy+4),CGPoint(x:x+4,y:yy-4),color:color,width:1.5) }
                                         else { color.setFill(); NSBezierPath(ovalIn:CGRect(x:x-5,y:yy-3,width:10,height:6)).fill() }
                                     } else if let string=event.string, let fret=event.fret, string>0 && string<=strings {
                                         guard used.insert(string).inserted else { continue }

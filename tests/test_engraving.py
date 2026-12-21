@@ -118,7 +118,7 @@ def test_empty_drums_and_drum_pitch_does_not_transpose():
     p = project(2)
     sf.write(storage.project_dir(p["id"]) / "drums.wav", np.zeros(44100), 22050)
     data = notation.transcribe(Job("drums"), p["id"], {"stem": "drums"})
-    assert data["notes"] == [] and "approximate" in data["model"]
+    assert data["notes"] == [] and "Dettato" in data["model"]
     save(p, "drums", [event(36)])
     p = storage.load(p["id"]); p["settings"]["semitones"] = 7; storage.save(p)
     assert notation.view(p["id"], "drums")["notes"][0]["pitch"] == 36
@@ -169,7 +169,7 @@ def test_real_whole_song_inference_keeps_old_chunk_boundaries():
         signal[:220] *= np.linspace(0, 1, 220); signal[-220:] *= np.linspace(1, 0, 220)
         a = int(start*sr); y[a:a+len(signal)] += signal
     sf.write(storage.project_dir(p["id"]) / "guitar.wav", y, sr)
-    data = notation.transcribe(Job("full"), p["id"], {"stem":"guitar"})
+    data = notation.transcribe(Job("full"), p["id"], {"stem":"guitar", "engine":"basic-pitch"})
     for start, pitch in [(1, 64), (22.7, 67), (24.5, 69), (28, 71)]:
         assert any(n["pitch"] == pitch and abs(n["start"]-start) < .25 for n in data["notes"]), (start, data["notes"])
     assert all(40 <= n["pitch"] <= 88 for n in data["notes"])

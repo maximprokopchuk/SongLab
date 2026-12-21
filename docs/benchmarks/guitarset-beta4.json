@@ -1,0 +1,528 @@
+{
+  "cases": [
+    {
+      "case": "00_BN1-129-Eb_comp-clean",
+      "basic_pitch": {
+        "precision": 0.6545,
+        "recall": 0.812,
+        "onset_f1": 0.7248,
+        "offset_f1": 0.443,
+        "notes": 165,
+        "reference_notes": 133,
+        "seconds": 5.65
+      },
+      "dettato_raw": {
+        "precision": 0.8243,
+        "recall": 0.9173,
+        "onset_f1": 0.8683,
+        "offset_f1": 0.6619,
+        "notes": 148,
+        "reference_notes": 133,
+        "seconds": 12.16
+      },
+      "dettato_stem": {
+        "onset_f1": 0.9003690036900369,
+        "offset_f1": 0.6863468634686347,
+        "precision": 0.8840579710144928,
+        "recall": 0.9172932330827067,
+        "notes": 138
+      }
+    },
+    {
+      "case": "00_BN1-129-Eb_comp-overdrive",
+      "basic_pitch": {
+        "precision": 0.6013,
+        "recall": 0.7143,
+        "onset_f1": 0.6529,
+        "offset_f1": 0.3505,
+        "notes": 158,
+        "reference_notes": 133,
+        "seconds": 0.13
+      },
+      "dettato_raw": {
+        "precision": 0.7484,
+        "recall": 0.8947,
+        "onset_f1": 0.8151,
+        "offset_f1": 0.589,
+        "notes": 159,
+        "reference_notes": 133,
+        "seconds": 6.59
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8847583643122676,
+        "offset_f1": 0.6394052044609666,
+        "precision": 0.875,
+        "recall": 0.8947368421052632,
+        "notes": 136
+      }
+    },
+    {
+      "case": "00_BN1-129-Eb_solo-clean",
+      "basic_pitch": {
+        "precision": 0.6117,
+        "recall": 0.8873,
+        "onset_f1": 0.7241,
+        "offset_f1": 0.5517,
+        "notes": 103,
+        "reference_notes": 71,
+        "seconds": 0.12
+      },
+      "dettato_raw": {
+        "precision": 0.875,
+        "recall": 0.8873,
+        "onset_f1": 0.8811,
+        "offset_f1": 0.7832,
+        "notes": 72,
+        "reference_notes": 71,
+        "seconds": 7.0
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8936170212765958,
+        "offset_f1": 0.7943262411347518,
+        "precision": 0.9,
+        "recall": 0.8873239436619719,
+        "notes": 70
+      }
+    },
+    {
+      "case": "00_BN1-129-Eb_solo-overdrive",
+      "basic_pitch": {
+        "precision": 0.5849,
+        "recall": 0.8732,
+        "onset_f1": 0.7006,
+        "offset_f1": 0.4972,
+        "notes": 106,
+        "reference_notes": 71,
+        "seconds": 0.12
+      },
+      "dettato_raw": {
+        "precision": 0.8356,
+        "recall": 0.8592,
+        "onset_f1": 0.8472,
+        "offset_f1": 0.7639,
+        "notes": 73,
+        "reference_notes": 71,
+        "seconds": 6.74
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8905109489051095,
+        "offset_f1": 0.8029197080291971,
+        "precision": 0.9242424242424242,
+        "recall": 0.8591549295774648,
+        "notes": 66
+      }
+    },
+    {
+      "case": "00_BN1-147-Gb_comp-clean",
+      "basic_pitch": {
+        "precision": 0.7625,
+        "recall": 0.8079,
+        "onset_f1": 0.7846,
+        "offset_f1": 0.5209,
+        "notes": 160,
+        "reference_notes": 151,
+        "seconds": 0.13
+      },
+      "dettato_raw": {
+        "precision": 0.8854,
+        "recall": 0.9205,
+        "onset_f1": 0.9026,
+        "offset_f1": 0.5714,
+        "notes": 157,
+        "reference_notes": 151,
+        "seconds": 6.19
+      },
+      "dettato_stem": {
+        "onset_f1": 0.9174917491749175,
+        "offset_f1": 0.5808580858085809,
+        "precision": 0.9144736842105263,
+        "recall": 0.9205298013245033,
+        "notes": 152
+      }
+    },
+    {
+      "case": "00_BN1-147-Gb_comp-overdrive",
+      "basic_pitch": {
+        "precision": 0.6783,
+        "recall": 0.6424,
+        "onset_f1": 0.6599,
+        "offset_f1": 0.4014,
+        "notes": 143,
+        "reference_notes": 151,
+        "seconds": 0.12
+      },
+      "dettato_raw": {
+        "precision": 0.7922,
+        "recall": 0.8079,
+        "onset_f1": 0.8,
+        "offset_f1": 0.5246,
+        "notes": 154,
+        "reference_notes": 151,
+        "seconds": 6.05
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8591549295774648,
+        "offset_f1": 0.5633802816901409,
+        "precision": 0.9172932330827067,
+        "recall": 0.8079470198675497,
+        "notes": 133
+      }
+    },
+    {
+      "case": "00_BN1-147-Gb_solo-clean",
+      "basic_pitch": {
+        "precision": 0.6058,
+        "recall": 0.9326,
+        "onset_f1": 0.7345,
+        "offset_f1": 0.646,
+        "notes": 137,
+        "reference_notes": 89,
+        "seconds": 0.12
+      },
+      "dettato_raw": {
+        "precision": 0.9545,
+        "recall": 0.9438,
+        "onset_f1": 0.9492,
+        "offset_f1": 0.8023,
+        "notes": 88,
+        "reference_notes": 89,
+        "seconds": 6.56
+      },
+      "dettato_stem": {
+        "onset_f1": 0.9491525423728814,
+        "offset_f1": 0.8022598870056498,
+        "precision": 0.9545454545454546,
+        "recall": 0.9438202247191011,
+        "notes": 88
+      }
+    },
+    {
+      "case": "00_BN1-147-Gb_solo-overdrive",
+      "basic_pitch": {
+        "precision": 0.6535,
+        "recall": 0.9326,
+        "onset_f1": 0.7685,
+        "offset_f1": 0.6667,
+        "notes": 127,
+        "reference_notes": 89,
+        "seconds": 0.11
+      },
+      "dettato_raw": {
+        "precision": 0.9762,
+        "recall": 0.9213,
+        "onset_f1": 0.948,
+        "offset_f1": 0.8092,
+        "notes": 84,
+        "reference_notes": 89,
+        "seconds": 6.2
+      },
+      "dettato_stem": {
+        "onset_f1": 0.9479768786127167,
+        "offset_f1": 0.8092485549132948,
+        "precision": 0.9761904761904762,
+        "recall": 0.9213483146067416,
+        "notes": 84
+      }
+    },
+    {
+      "case": "01_Funk3-112-C#_comp-clean",
+      "basic_pitch": {
+        "precision": 0.8333,
+        "recall": 0.8808,
+        "onset_f1": 0.8564,
+        "offset_f1": 0.5217,
+        "notes": 390,
+        "reference_notes": 369,
+        "seconds": 0.63
+      },
+      "dettato_raw": {
+        "precision": 0.6805,
+        "recall": 0.9756,
+        "onset_f1": 0.8018,
+        "offset_f1": 0.5212,
+        "notes": 529,
+        "reference_notes": 369,
+        "seconds": 9.16
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8247422680412371,
+        "offset_f1": 0.5360824742268041,
+        "precision": 0.7142857142857143,
+        "recall": 0.975609756097561,
+        "notes": 504
+      }
+    },
+    {
+      "case": "01_Funk3-112-C#_comp-overdrive",
+      "basic_pitch": {
+        "precision": 0.8273,
+        "recall": 0.8699,
+        "onset_f1": 0.8481,
+        "offset_f1": 0.5258,
+        "notes": 388,
+        "reference_notes": 369,
+        "seconds": 0.2
+      },
+      "dettato_raw": {
+        "precision": 0.6431,
+        "recall": 0.9621,
+        "onset_f1": 0.7709,
+        "offset_f1": 0.4734,
+        "notes": 552,
+        "reference_notes": 369,
+        "seconds": 8.49
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8142201834862385,
+        "offset_f1": 0.5,
+        "precision": 0.705765407554672,
+        "recall": 0.962059620596206,
+        "notes": 503
+      }
+    },
+    {
+      "case": "01_Rock2-142-D_comp-clean",
+      "basic_pitch": {
+        "precision": 0.8053,
+        "recall": 0.7153,
+        "onset_f1": 0.7576,
+        "offset_f1": 0.4955,
+        "notes": 262,
+        "reference_notes": 295,
+        "seconds": 0.6
+      },
+      "dettato_raw": {
+        "precision": 0.5261,
+        "recall": 0.922,
+        "onset_f1": 0.67,
+        "offset_f1": 0.6059,
+        "notes": 517,
+        "reference_notes": 295,
+        "seconds": 8.19
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8192771084337349,
+        "offset_f1": 0.7349397590361446,
+        "precision": 0.7371273712737128,
+        "recall": 0.9220338983050848,
+        "notes": 369
+      }
+    },
+    {
+      "case": "01_Rock2-142-D_comp-overdrive",
+      "basic_pitch": {
+        "precision": 0.7,
+        "recall": 0.6169,
+        "onset_f1": 0.6559,
+        "offset_f1": 0.4288,
+        "notes": 260,
+        "reference_notes": 295,
+        "seconds": 0.14
+      },
+      "dettato_raw": {
+        "precision": 0.5047,
+        "recall": 0.9085,
+        "onset_f1": 0.6489,
+        "offset_f1": 0.5811,
+        "notes": 531,
+        "reference_notes": 295,
+        "seconds": 7.5
+      },
+      "dettato_stem": {
+        "onset_f1": 0.81089258698941,
+        "offset_f1": 0.7231467473524961,
+        "precision": 0.73224043715847,
+        "recall": 0.9084745762711864,
+        "notes": 366
+      }
+    },
+    {
+      "case": "02_Rock2-142-D_comp-clean",
+      "basic_pitch": {
+        "precision": 0.6038,
+        "recall": 0.6767,
+        "onset_f1": 0.6382,
+        "offset_f1": 0.3415,
+        "notes": 260,
+        "reference_notes": 232,
+        "seconds": 0.13
+      },
+      "dettato_raw": {
+        "precision": 0.5342,
+        "recall": 0.8405,
+        "onset_f1": 0.6533,
+        "offset_f1": 0.5159,
+        "notes": 365,
+        "reference_notes": 232,
+        "seconds": 7.05
+      },
+      "dettato_stem": {
+        "onset_f1": 0.7330827067669174,
+        "offset_f1": 0.5789473684210527,
+        "precision": 0.65,
+        "recall": 0.8405172413793104,
+        "notes": 300
+      }
+    },
+    {
+      "case": "02_Rock2-142-D_comp-overdrive",
+      "basic_pitch": {
+        "precision": 0.4921,
+        "recall": 0.4052,
+        "onset_f1": 0.4444,
+        "offset_f1": 0.2459,
+        "notes": 191,
+        "reference_notes": 232,
+        "seconds": 0.19
+      },
+      "dettato_raw": {
+        "precision": 0.5728,
+        "recall": 0.7629,
+        "onset_f1": 0.6543,
+        "offset_f1": 0.4843,
+        "notes": 309,
+        "reference_notes": 232,
+        "seconds": 7.07
+      },
+      "dettato_stem": {
+        "onset_f1": 0.7224489795918366,
+        "offset_f1": 0.5346938775510204,
+        "precision": 0.686046511627907,
+        "recall": 0.7629310344827587,
+        "notes": 258
+      }
+    },
+    {
+      "case": "04_BN1-129-Eb_comp-clean",
+      "basic_pitch": {
+        "precision": 0.5847,
+        "recall": 0.8425,
+        "onset_f1": 0.6903,
+        "offset_f1": 0.4452,
+        "notes": 183,
+        "reference_notes": 127,
+        "seconds": 0.12
+      },
+      "dettato_raw": {
+        "precision": 0.817,
+        "recall": 0.9843,
+        "onset_f1": 0.8929,
+        "offset_f1": 0.5071,
+        "notes": 153,
+        "reference_notes": 127,
+        "seconds": 6.18
+      },
+      "dettato_stem": {
+        "onset_f1": 0.9025270758122743,
+        "offset_f1": 0.5126353790613718,
+        "precision": 0.8333333333333334,
+        "recall": 0.984251968503937,
+        "notes": 150
+      }
+    },
+    {
+      "case": "04_BN1-129-Eb_comp-overdrive",
+      "basic_pitch": {
+        "precision": 0.5394,
+        "recall": 0.7008,
+        "onset_f1": 0.6096,
+        "offset_f1": 0.3562,
+        "notes": 165,
+        "reference_notes": 127,
+        "seconds": 0.11
+      },
+      "dettato_raw": {
+        "precision": 0.9265,
+        "recall": 0.9921,
+        "onset_f1": 0.9582,
+        "offset_f1": 0.5399,
+        "notes": 136,
+        "reference_notes": 127,
+        "seconds": 5.9
+      },
+      "dettato_stem": {
+        "onset_f1": 0.9581749049429659,
+        "offset_f1": 0.5399239543726235,
+        "precision": 0.9264705882352942,
+        "recall": 0.9921259842519685,
+        "notes": 136
+      }
+    },
+    {
+      "case": "05_Jazz2-187-F#_comp-clean",
+      "basic_pitch": {
+        "precision": 0.847,
+        "recall": 0.6275,
+        "onset_f1": 0.7209,
+        "offset_f1": 0.3442,
+        "notes": 183,
+        "reference_notes": 247,
+        "seconds": 0.11
+      },
+      "dettato_raw": {
+        "precision": 0.795,
+        "recall": 0.8947,
+        "onset_f1": 0.8419,
+        "offset_f1": 0.4571,
+        "notes": 278,
+        "reference_notes": 247,
+        "seconds": 6.29
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8599221789883269,
+        "offset_f1": 0.4669260700389105,
+        "precision": 0.8277153558052435,
+        "recall": 0.8947368421052632,
+        "notes": 267
+      }
+    },
+    {
+      "case": "05_Jazz2-187-F#_comp-overdrive",
+      "basic_pitch": {
+        "precision": 0.6864,
+        "recall": 0.3279,
+        "onset_f1": 0.4438,
+        "offset_f1": 0.2411,
+        "notes": 118,
+        "reference_notes": 247,
+        "seconds": 0.1
+      },
+      "dettato_raw": {
+        "precision": 0.6028,
+        "recall": 0.8664,
+        "onset_f1": 0.711,
+        "offset_f1": 0.3721,
+        "notes": 355,
+        "reference_notes": 247,
+        "seconds": 6.01
+      },
+      "dettato_stem": {
+        "onset_f1": 0.8262548262548262,
+        "offset_f1": 0.43243243243243246,
+        "precision": 0.7896678966789668,
+        "recall": 0.8663967611336032,
+        "notes": 271
+      }
+    }
+  ],
+  "means": {
+    "basic_pitch": {
+      "onset_f1": 0.6897277777777777,
+      "offset_f1": 0.44573888888888885,
+      "precision": 0.6706555555555556,
+      "recall": 0.7369888888888888
+    },
+    "dettato_raw": {
+      "onset_f1": 0.8119277777777778,
+      "offset_f1": 0.5868611111111111,
+      "precision": 0.7496833333333334,
+      "recall": 0.9033944444444444
+    },
+    "dettato_stem": {
+      "onset_f1": 0.86192079206832,
+      "offset_f1": 0.6243596049446707,
+      "precision": 0.8304697699577441,
+      "recall": 0.9034051106706767
+    }
+  }
+}
