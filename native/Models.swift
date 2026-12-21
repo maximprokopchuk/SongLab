@@ -44,6 +44,8 @@ struct MixSettings: Codable {
     var loop_a: Double
     var loop_b: Double
     var loop: Bool
+    var count_in: Int? = nil
+    var metronome: Bool? = nil
 }
 struct TranscriptionSummary: Codable { var count: Int; var file: String; var full: Bool? }
 struct Project: Codable, Identifiable {
@@ -59,13 +61,14 @@ struct Project: Codable, Identifiable {
     var waveform: [Double]?
     var render: [String: String]?
     var audio_revision: Double?
+    var score_import: ImportedSummary? = nil
     var tracks: [Stem] { stems.isEmpty ? [Stem(id: "original", label: "Оригинал", file: "original.wav", waveform: waveform)] : stems }
     func audioURL(_ stem: String, original: Bool = false) -> URL {
-        URL(fileURLWithPath: directory).appendingPathComponent(original ? "original.wav" : (render?[stem] ?? "\(stem).wav"))
+        URL(fileURLWithPath: directory).appendingPathComponent(original ? "original.wav" : "\(stem).wav")
     }
     func keyName(original: Bool = false) -> String {
         guard let root = analysis.root else { return analysis.key ?? "Тональность —" }
-        let shift = original ? 0 : settings.semitones
+        let shift = settings.semitones
         let names = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"]
         return names[((root + shift) % 12 + 12) % 12] + (analysis.mode == "minor" ? " minor" : " major")
     }
@@ -79,18 +82,19 @@ struct NoteEvent: Codable, Identifiable {
     var locked: Bool?
     var string: Int?
     var fret: Int?
-}
-struct Score: Codable {
-    var stem: String
-    var notes: [NoteEvent]
-    var tuning: [Int]
-    var capo: Int
-    var max_fret: Int
-    var semitones: Int?
-    var start: Double?
-    var end: Double?
-    var draft: Bool?
-    var barCount: Int { max(1, Int(ceil((notes.map(\.end).max() ?? 0) * 2 / 4))) }
+    var bar: Int? = nil
+    var offset: Double? = nil
+    var length: Double? = nil
+    var written_pitch: Int? = nil
+    var staff: Int? = nil
+    var note_type: String? = nil
+    var dots: Int? = nil
+    var grace: Bool? = nil
+    var dead: Bool? = nil
+    var techniques: [String]? = nil
+    var tie_start: Bool? = nil
+    var tie_stop: Bool? = nil
+    var tuplet: Int? = nil
 }
 struct EngravedPart: Codable, Identifiable {
     var stem: String
@@ -128,7 +132,6 @@ struct EngravedScore: Codable {
 }
 struct ScoreDocument: Codable {
     var engraving: EngravedScore
-    var score: Score?
     var project: Project
 }
 struct PracticePart: Codable, Identifiable {
@@ -143,28 +146,43 @@ struct PracticePart: Codable, Identifiable {
     var start: Double?
     var end: Double?
     var model: String?
+    var name: String? = nil
+    var kind: String? = nil
+    var audio_stem: String? = nil
+    var clefs: [String:ScoreClef]? = nil
     var id: String { stem }
-    var stringed: Bool { stem == "guitar" || stem == "bass" }
-    var score: Score { Score(stem:stem,notes:notes,tuning:tuning,capo:capo,max_fret:max_fret,semitones:semitones,start:start,end:end,draft:true) }
+    var family: String { kind ?? stem }
+    var displayName: String { name ?? stemNames[stem] ?? stem }
+    var stringed: Bool { family == "guitar" || family == "bass" }
+    var hasTab: Bool { notes.contains { $0.string != nil && $0.fret != nil } }
+
 }
 struct PracticeDocument: Codable {
     var id: String
     var project: Project
     var parts: [PracticePart]
+    var bars: [ScoreBar]? = nil
+    var sync: ScoreSync? = nil
+    var source_name: String? = nil
+    var score_duration: Double? = nil
 }
-struct TuningChoice: Identifiable {
-    var id: String
-    var name: String
-    var notes: [Int]
+struct ImportedSummary: Codable { var name: String; var parts: Int; var bars: Int }
+struct ScoreClef: Codable { var sign: String; var octave: Int }
+struct SyncAnchor: Codable, Identifiable { var score: Double; var audio: Double; var id: Double { score } }
+struct ScoreSync: Codable { var anchors: [SyncAnchor]; var method: String }
+struct BarPoint: Codable { var offset: Double; var score: Double; var audio: Double }
+struct ScoreBar: Codable {
+    var index: Int; var number: String; var beat: Double; var length: Double
+    var beats: Int; var beat_type: Int; var bpm: Double
+    var start: Double; var end: Double; var audio_start: Double; var audio_end: Double
+    var points: [BarPoint]? = nil
+    func scoreTime(_ offset: Double) -> Double {
+        guard let points,points.count>=2 else { return start+(end-start)*offset/length }
+        let a=points.last(where: { $0.offset<=offset }) ?? points[0]
+        let b=points.first(where: { $0.offset>offset }) ?? points.last!
+        return a.score+(b.score-a.score)*(offset-a.offset)/max(0.00001,b.offset-a.offset)
+    }
 }
-let tunings: [TuningChoice] = [
-    .init(id: "standard", name: "Standard · E A D G B E", notes: [40,45,50,55,59,64]),
-    .init(id: "dropd", name: "Drop D · D A D G B E", notes: [38,45,50,55,59,64]),
-    .init(id: "dropc", name: "Drop C · C G C F A D", notes: [36,43,48,53,57,62]),
-    .init(id: "dstandard", name: "D Standard", notes: [38,43,48,53,57,62]),
-    .init(id: "bass", name: "Bass · E A D G", notes: [28,33,38,43]),
-    .init(id: "seven", name: "7-string · B E A D G B E", notes: [35,40,45,50,55,59,64])
-]
 func decode<T: Decodable>(_ type: T.Type, _ value: Any) throws -> T {
     try JSONDecoder().decode(type, from: JSONSerialization.data(withJSONObject: value))
 }

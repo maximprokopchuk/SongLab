@@ -8,7 +8,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
-from . import __version__, audio, engraving, jobs, notation, storage
+from . import __version__, audio, jobs, scores, storage
 
 OUTPUT = sys.stdout
 OUTPUT_LOCK = threading.Lock()
@@ -35,18 +35,11 @@ class WorkerJob(jobs.Job):
 
 
 def public_project(item):
-    summaries = {stem: dict(summary) for stem, summary in item["transcriptions"].items()}
-    for stem, summary in summaries.items():
-        if "full" not in summary:
-            path = notation.transcription_path(item["id"], stem)
-            if path.exists():
-                data = json.loads(path.read_text())
-                summary["full"] = data.get("start", 0) <= .05 and data.get("end", item["duration"]) >= item["duration"] - .05
-    return {**item, "transcriptions": summaries, "directory": str(storage.project_dir(item["id"]))}
+    return {**item, "transcriptions": {}, "directory": str(storage.project_dir(item["id"]))}
 
 
 def settings(project_id, changes):
-    allowed = {"title", "bpm", "key", "root", "mode", "gains", "muted", "loop_a", "loop_b", "loop"}
+    allowed = {"title", "bpm", "key", "root", "mode", "gains", "muted", "loop_a", "loop_b", "loop", "tempo", "semitones", "count_in"}
     if not set(changes) <= allowed:
         raise ValueError("Неизвестная настройка")
     if any(name not in audio.STEMS + ["original"] or not 0 <= gain <= 2
@@ -54,6 +47,12 @@ def settings(project_id, changes):
         raise ValueError("Громкость должна быть от 0 до 200%")
     if "bpm" in changes and not 20 <= float(changes["bpm"]) <= 400:
         raise ValueError("BPM должен быть от 20 до 400")
+    if 'tempo' in changes and not .25<=float(changes['tempo'])<=2:
+        raise ValueError('Скорость должна быть 25–200%')
+    if 'semitones' in changes and not -12<=int(changes['semitones'])<=12:
+        raise ValueError('Транспонирование: −12…+12')
+    if 'count_in' in changes and changes['count_in'] not in (0,1,2):
+        raise ValueError('Отсчёт: 0, 1 или 2 такта')
     with storage.LOCK:
         item = storage.load(project_id)
         for key, value in changes.items():
@@ -130,44 +129,25 @@ def execute(job, command, payload):
         return import_youtube(job, payload)
     if command == "separate":
         return public_project(audio.separate(job, project_id))
-    if command == "render":
-        pitch, speed = int(payload["semitones"]), float(payload["tempo"])
-        if not -12 <= pitch <= 12 or not .5 <= speed <= 1.5:
-            raise ValueError("Высота: −12…+12 полутонов; скорость: 50…150%")
-        return public_project(audio.render(job, project_id, pitch, round(speed, 2)))
-    if command == "transcribe":
-        if payload["stem"] not in audio.STEMS + ["original"]:
-            raise ValueError("Неизвестная партия")
-        return notation.transcribe(job, project_id, payload)
-    if command == "transcribe_all":
-        notation.transcribe_all(jobs.ProgressRange(job, 0, 85), project_id, payload)
-        if payload.get("presentation") == "practice":
-            return practice_document(project_id)
-        return score_document(jobs.ProgressRange(job, 85, 100), project_id, payload.get("selected", "all"))
+    if command == 'import_score':
+        return scores.import_score(job,project_id,payload['path'])
+    if command == 'sync_score':
+        return scores.synchronize(project_id,payload['anchors'])
     if command == "practice_document":
-        return practice_document(project_id)
+        return scores.document(project_id)
     if command == "score_document":
         return score_document(job, project_id, payload.get("stem", "all"))
-    if command == "notation":
-        return notation.view(project_id, payload["stem"])
-    if command == "edit_notes":
-        for event in payload.get("changes", {}).get("notes", []):
-            if not 0 <= event["pitch"] <= 127 or not 0 <= event["start"] < event["end"] <= 1800:
-                raise ValueError("Проверьте высоту и длительность нот")
-        return notation.edit(project_id, payload["stem"], payload["changes"])
     if command == "export":
         if payload["format"] not in ("wav", "mp3"):
             raise ValueError("Выберите WAV или MP3")
         result = audio.export_mix(job, project_id, payload.get("gains", {}), payload.get("muted", []),
-                                  payload["format"], payload.get("start", 0), payload.get("end", 0))
+                                  payload["format"], payload.get("start", 0), payload.get("end", 0),
+                                  payload.get("original",False),payload.get("tempo"),payload.get("semitones"))
         return {**result, "path": str(storage.asset(project_id, result["file"]))}
     if command == "export_notation":
-        if payload["format"] not in ("mid", "musicxml", "txt", "json"):
+        if payload["format"] not in ("mid", "musicxml", "json"):
             raise ValueError("Неизвестный формат")
-        if payload["stem"] == "all" or payload["format"] in ("mid", "musicxml"):
-            path = engraving.export(project_id, payload["stem"], payload["format"])
-        else:
-            path = notation.export(project_id, payload["stem"], payload["format"])
+        path = scores.export(project_id, payload["stem"], payload["format"])
         return {"path": str(path), "name": path.name}
     if command == "delete":
         shutil.rmtree(storage.project_dir(project_id))
@@ -176,18 +156,11 @@ def execute(job, command, payload):
 
 
 def score_document(job, project_id, stem):
-    document = engraving.render(job, project_id, stem)
-    score = notation.view(project_id, stem) if stem != "all" and notation.transcription_path(project_id, stem).exists() else None
-    return {"engraving": document, "score": score, "project": public_project(storage.load(project_id))}
+    return {"engraving": scores.render(job, project_id, stem), "project": public_project(storage.load(project_id))}
 
 
 def practice_document(project_id):
-    """Editable events for the native player; no page images or engraving work."""
-    import hashlib
-    project, parts = engraving.documents(project_id)
-    signature = json.dumps([project["id"], project["duration"], project["analysis"], parts], sort_keys=True)
-    return {"id": hashlib.sha256(signature.encode()).hexdigest()[:20],
-            "project": public_project(project), "parts": parts}
+    return scores.document(project_id)
 
 
 def main():

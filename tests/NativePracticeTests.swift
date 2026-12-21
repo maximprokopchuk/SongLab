@@ -20,7 +20,7 @@ import AppKit
     }
     static func main() throws {
         let document=CommandLine.arguments.count>1 ? try JSONDecoder().decode(PracticeDocument.self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1]))):fixture()
-        for width in [CGFloat(520),760,1000,1500] { for zoom in [CGFloat(0.85),1,1.4] { for mode in ["tabs","both","notes"] { for selected in ["all","guitar","bass","piano"] {
+        for width in [CGFloat(520),760,1000,1500] { for zoom in [CGFloat(0.85),1,1.4] { for mode in ["tabs","both","notes"] { for selected in ["all"]+document.parts.map(\.stem) {
             let layout=PracticeLayout(document:document,selected:selected,viewport:width,zoom:zoom,mode:mode)
             precondition(layout.fontSize>=14 && layout.size.width.isFinite && layout.size.height.isFinite)
             precondition(layout.rows.flatMap { $0.cells.map { $0.measure.number } } == Array(0..<layout.totalBars))
@@ -28,7 +28,7 @@ import AppKit
                 precondition(row.rect.maxX<=layout.size.width && row.rect.maxY<=layout.size.height)
                 for cell in row.cells {
                     precondition(cell.rect.width>0 && cell.rect.maxX<=layout.size.width)
-                    precondition((0..<16).allSatisfy { cell.x(Double($0))<cell.x(Double($0+1)) })
+                    precondition((0..<cell.measure.length).allSatisfy { cell.x(Double($0))<cell.x(Double($0+1)) })
                 }
             }
             let hits=PracticePainter.hits(layout)
@@ -56,6 +56,6 @@ import AppKit
             let rep=NSBitmapImageRep(data:image.tiffRepresentation!)!
             try rep.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:CommandLine.arguments[2]))
         }
-        print("Native practice checks passed: adaptive rows, 144 layouts, all bars, hit bounds, cursor and scrolling; no GUI")
+        print("Native practice checks passed: adaptive rows, every imported part, all bars, hit bounds, cursor and scrolling; no GUI")
     }
 }

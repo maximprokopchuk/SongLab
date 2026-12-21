@@ -3,7 +3,7 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="${SONGLAB_BUILD_DIR:-$TASK_ROOT/Build}"
 DIST_DIR="${SONGLAB_DIST_DIR:-$TASK_ROOT/Installers}"
-VERSION="0.1.0-beta.5"
+VERSION="0.2.0-beta.1"
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 if [ "$(uname -m)" != "arm64" ]; then
   echo "This release targets Apple Silicon. Build it on an arm64 Mac." >&2
@@ -52,10 +52,9 @@ else
   SONGLAB_DATA="$BUILD_DIR/model-data" TORCH_HOME="$RESOURCES/models" \
     PYTHONPATH="$TASK_ROOT" "$SONGLAB_VENV/bin/python" -c 'from songlab.audio import separator; separator()'
 fi
-"$SONGLAB_VENV/bin/python" "$TASK_ROOT/Tools/fetch-note-models.py" "$RESOURCES/models"
 PYTHONHOME="$RESOURCES/python" PYTHONPATH="$RESOURCES/engine" \
   SONGLAB_DATA="$BUILD_DIR/verification-data" SONGLAB_MODELS="$RESOURCES/models" \
-  "$RESOURCES/python/bin/python3.11" -c 'import importlib.util; assert importlib.util.find_spec("basic_pitch") is None, "Build from a clean environment: Basic Pitch must not ship"; assert importlib.util.find_spec("onnxruntime") is None; import torch, verovio, resvg_py; from songlab.worker import execute; from songlab.audio import separator; from songlab.neural_notes import pitched_models, drum_model; separator(); pitched_models(); drum_model(); print("Embedded runtime verified")'
+  "$RESOURCES/python/bin/python3.11" -c 'import importlib.util; assert all(importlib.util.find_spec(m) is None for m in ("dettato","safetensors","basic_pitch","onnxruntime")), "Build from a clean environment"; import torch,verovio,resvg_py,mido; from songlab import scores; from songlab.audio import separator; separator(); print("Embedded runtime verified")'
 # All code is signed ad hoc for local execution. Developer ID/notarization are optional below.
 codesign --force --deep --sign "${SONGLAB_SIGN_IDENTITY:--}" "$APP"
 codesign --verify --deep --strict "$APP"

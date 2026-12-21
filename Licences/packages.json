@@ -1,13 +1,5 @@
 [
   {
-    "name": "anyio",
-    "version": "4.16.0",
-    "license": "MIT",
-    "files": [
-      "packages/anyio/licenses/LICENSE"
-    ]
-  },
-  {
     "name": "audioread",
     "version": "3.1.0",
     "license": "MIT",
@@ -96,15 +88,6 @@
     ]
   },
   {
-    "name": "dettato",
-    "version": "2.0.1",
-    "license": "Apache-2.0",
-    "files": [
-      "packages/dettato/licenses/LICENSE",
-      "packages/dettato/licenses/NOTICE"
-    ]
-  },
-  {
     "name": "dora_search",
     "version": "0.1.13",
     "license": "MIT",
@@ -143,46 +126,6 @@
     "license": "BSD-3-Clause",
     "files": [
       "packages/fsspec/licenses/LICENSE"
-    ]
-  },
-  {
-    "name": "h11",
-    "version": "0.16.0",
-    "license": "MIT",
-    "files": [
-      "packages/h11/licenses/LICENSE.txt"
-    ]
-  },
-  {
-    "name": "hf-xet",
-    "version": "1.8.2",
-    "license": "Apache-2.0",
-    "files": [
-      "packages/hf-xet/licenses/LICENSE"
-    ]
-  },
-  {
-    "name": "httpcore2",
-    "version": "2.18.1",
-    "license": "BSD-3-Clause",
-    "files": [
-      "packages/httpcore2/licenses/LICENSE.md"
-    ]
-  },
-  {
-    "name": "httpx2",
-    "version": "2.18.1",
-    "license": "BSD-3-Clause",
-    "files": [
-      "packages/httpx2/licenses/LICENSE.md"
-    ]
-  },
-  {
-    "name": "huggingface-hub",
-    "version": "2.8.0",
-    "license": "Apache-2.0",
-    "files": [
-      "packages/huggingface-hub/licenses/LICENSE"
     ]
   },
   {
@@ -307,14 +250,6 @@
     ]
   },
   {
-    "name": "mir_eval",
-    "version": "0.8.2",
-    "license": "MIT",
-    "files": [
-      "packages/mir_eval/LICENSE.txt"
-    ]
-  },
-  {
     "name": "more-itertools",
     "version": "11.2.1",
     "license": "MIT",
@@ -432,14 +367,6 @@
     ]
   },
   {
-    "name": "pretty_midi",
-    "version": "0.2.11.post0",
-    "license": "MIT",
-    "files": [
-      "packages/pretty_midi/licenses/LICENSE.txt"
-    ]
-  },
-  {
     "name": "pycparser",
     "version": "3.12",
     "license": "BSD-3-Clause",
@@ -496,14 +423,6 @@
     "files": [
       "packages/retrying/licenses/LICENSE.txt",
       "packages/retrying/licenses/NOTICE.txt"
-    ]
-  },
-  {
-    "name": "safetensors",
-    "version": "0.8.0",
-    "license": "See package license",
-    "files": [
-      "packages/safetensors/licenses/LICENSE"
     ]
   },
   {
@@ -630,14 +549,6 @@
     "license": "Unlicense license",
     "files": [
       "packages/treetable/licenses/LICENSE"
-    ]
-  },
-  {
-    "name": "truststore",
-    "version": "0.10.5",
-    "license": "MIT",
-    "files": [
-      "packages/truststore/licenses/LICENSE"
     ]
   },
   {

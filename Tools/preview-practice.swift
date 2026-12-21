@@ -9,7 +9,7 @@ import SwiftUI
         let document=try JSONDecoder().decode(PracticeDocument.self,from:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[1])))
         let width=Double(CommandLine.arguments[3]) ?? 1220, height=Double(CommandLine.arguments[4]) ?? 850
         let model=AppModel(preview:document)
-        if CommandLine.arguments.count>5 { model.scoreStem=CommandLine.arguments[5]; model.selectPracticePart() }
+        if CommandLine.arguments.count>5 { model.scoreStem=CommandLine.arguments[5] }
         let content: AnyView
         if CommandLine.arguments.contains("--full") { content=AnyView(MainView(model:model)) }
         else { content=AnyView(NativeScorePanel(model:model)) }

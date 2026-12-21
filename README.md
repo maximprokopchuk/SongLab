@@ -4,76 +4,39 @@
 
 **English** · [Русский](README.ru.md)
 
-A native Mac workspace for complete songs: separate instruments, create a backing track, change the key and tempo, and work through editable notes and guitar tabs.
+Native macOS practice workspace: separate a recording into stems, import an authored MusicXML score, and play notes and tabs over your backing track.
 
-**[Download the macOS PKG](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.5)** · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md) · [Build](docs/BUILD.md) · [Issues](https://github.com/maximprokopchuk/SongLab/issues/new)
+**[Download the PKG](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.0-beta.1)** · [Quick start](docs/QUICKSTART.md) · [Limitations](docs/LIMITATIONS.md) · [Build](docs/BUILD.md)
 
-**0.1.0 Beta 5 · macOS 14+ · Apple Silicon (M1 or newer).** The installer includes the app, Python runtime, audio tools and the local AI models. No Python installation, API keys, paid services or subscriptions are required. The interface is currently in Russian.
+**0.2.0 Beta 1 · macOS 14+ · Apple Silicon.** Free, local, no API keys or subscription. Russian interface. The installer includes Python, Demucs weights and audio tools.
 
-## Native macOS
+## Practice
 
-The interface is built with **SwiftUI and AppKit**. Playback uses **AVAudioEngine**, synchronized AVAudioPlayerNodes and Apple's peak limiter. AppKit draws the interactive tab player and adapts measures to the viewport. Verovio supplies print engraving and musical glyph outlines. File selection, saving, menus, tables and printing use macOS controls.
+- Import MP3, WAV, FLAC, M4A or an available YouTube audio link. Demucs separates vocals, guitar, bass, drums, piano and other. Mute or solo stems and export your backing track.
+- Import `.musicxml`, `.xml` or compressed `.mxl` into the current audio project. Parts remain distinct, including separate rhythm and lead guitars when supplied by the file. Notes and techniques come from the score; audio-to-notes transcription has been removed.
+- View all parts or one part as tabs, standard notation or both. Measures reflow to the window. Click notes to seek, enable follow scrolling, or jump to a measure.
+- Synchronize with at least two score/audio anchors. More anchors handle tempo drift and edits. The initial mapping follows the score's tempo map; check it against the recording. Synchronization is manual, not automatic audio recognition.
+- Change speed **25–200% live**, independently of pitch. Use ±5% buttons, the slider or 50/75/100% presets. `[` / `]` changes 5%; Option plus these keys changes 1%.
+- Transpose **−12…+12 semitones live**. Notes and displayed tuning transpose; authored fret positions are preserved. Retune or use an appropriate capo to play the same fingering in a different key.
+- Start with **0, 1 or 2 bars of count-in**, and repeat an A–B section continuously. Count-in occurs on user-initiated play, not every loop wrap or seek.
+- Export backing audio as WAV/MP3, a score as MusicXML/JSON, synchronized MIDI, and engraved PDF/print. MusicXML and PDF retain source score notation; the interactive player renders a practical subset.
 
-AI processing runs in a bundled local Python worker connected through private pipes. There is no browser, WebView, JavaScript UI, HTTP server or listening port. The app does not open a website to display its interface.
+Space plays/pauses, ⌘O adds audio, ⇧⌘O imports MusicXML, ⌘P prints, and ⌘0 resets speed. A full mix switch plays the source recording with the same live pitch and tempo settings.
 
-![SongLab native tab player](Assets/player-beta3.png)
+## Native and local
 
-## Make a backing track
+SwiftUI/AppKit interface, AVAudioEngine playback, AVAudioUnitTimePitch for live rate/pitch, and Apple's peak limiter. AppKit draws interactive tabs; Verovio engraves print/PDF and provides music glyphs. Python communicates over private pipes. No WebView, browser interface or HTTP server.
 
-1. Install the `.pkg` from [Releases](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.1.0-beta.5), then open **SongLab** in Applications.
-2. Choose **Добавить песню**, open an MP3, WAV, FLAC or M4A, or drop an audio file into the window. **Попробовать демо** loads an original synthesized 16-second arrangement.
-3. Keep **Сразу разделить на партии** selected. The song is separated into **vocals, guitar, bass, drums, piano and other**.
-4. Choose **Без гитары** to practise the guitar part yourself. **M** mutes a stem; **S** solos it. Sliders adjust individual gains.
-5. Choose **Экспорт минуса** to save a 24-bit WAV or 320 kbps MP3. Original individual stems can be saved from the same panel.
+Demucs `htdemucs_6s` is the only bundled learned model. No note transcription models or gated weights are required. Audio files and score imports work offline; YouTube needs internet and availability varies. No cloud audio uploads, accounts or telemetry.
 
-## Practise at your own pace
+Multiple guitar parts in MusicXML remain separate **score tracks**. Demucs supplies one combined guitar **audio stem**; it cannot mute rhythm and lead guitars independently. Score quality depends on the imported file, and score and recording must be the same arrangement.
 
-| Control | Behavior |
-|---|---|
-| Transpose | −12 to +12 semitones, independently of tempo. Click **Применить изменения** to prepare the new audio. |
-| Speed | 50–150%, independently of pitch. Prepared audio is cached locally. |
-| Key / BPM | Automatic estimates with manual corrections. Click either value beside the song title. |
-| A–B repeat | Mark A and B at the playhead, or enter source-song seconds under **Уточнить**. Audio buffers repeat continuously. |
-| Original | Switch between the source recording and the current stem mix. |
-| Export | Includes rendered pitch/speed, gains, mutes and active solo selections. Optionally export A–B only. |
+## Install and build
 
-Space plays/pauses; ⌘O opens import; ⌘P prints the score. Playback uses the Mac's current system audio output. SongLab does not record an input or request microphone access.
+Quit SongLab before updating. Install the PKG from [Releases](https://github.com/maximprokopchuk/SongLab/releases). User projects are preserved. This beta is signed ad hoc and **not Apple-notarized**. See [installation notes](INSTALL-RU.txt).
 
-## Notes and guitar tabs
+Projects live in `~/Library/Application Support/SongLab`. Old automatic transcriptions are ignored; original user files are not deleted. Audio is limited to 500 MB / 30 minutes. MusicXML is limited to 32 MB, 5,000 playback measures and 200,000 source note events. Intel is not included in this installer.
 
-**Measured on “Ария — Грязь”: F1 0.59 → 0.71 against a supplied Songsterr export, with more missed notes. Songsterr-level guitar accuracy has not been reached.** Stereo guitar consensus takes three local passes. [Full evaluation](docs/TRANSCRIPTION-QUALITY.md).
+[Build and tests](docs/BUILD.md) · [Actions](https://github.com/maximprokopchuk/SongLab/actions) · [Third-party notices](Licences/THIRD-PARTY.md)
 
-For a fresh transcription, click **Распознать всё заново…**. The app asks before replacing manual edits.
-
-Open **Ноты и табы** and click **Получить все партии** to process all six stems for the whole song. The practice screen is a native interactive tab player with measures that wrap to the viewport width.
-
-- **Все партии** displays all recognized instruments together; the selector and track list switch to one part. Missing transcriptions remain listed without adding empty staves. M/S control the audio mix.
-- Guitar and bass default to readable fret numbers on string lines. Choose tabs, standard notation or both. Zoom changes text and staff spacing while measures reflow; no page image is stretched.
-- The playhead follows the music. **Следовать** enables scrolling; manual scrolling turns following off. Click to seek, double-click to edit, or use arrow keys to move by beats.
-- Jump to any measure of the full song. Parenthesized frets continue a sustained note; red pitch labels indicate notes outside the available fingering range. Original events remain editable.
-- Advanced controls include tuning, capo, model threshold and selected-part A–B transcription. Existing full-song parts and manual edits are preserved; replacement and fragment expansion ask for confirmation.
-- Export MIDI with exact event times, MusicXML, TXT or JSON. Verovio prepares the print score only when PDF export or printing is requested.
-
-Transcription remains an **editable draft**, with display rhythm quantized to 1/16 in 4/4. Dettato 2.0.1 now provides note transcription with evidence repair and a dedicated drum model. Errors remain; see the [measured comparison and its limits](docs/TRANSCRIPTION-QUALITY.md). [Detailed limitations](docs/LIMITATIONS.md).
-
-## Local and free
-
-Demucs `htdemucs_6s` separates instruments. Dettato transcribes pitched stems with its transcriber and evidence repairer; its dedicated drum model replaces the spectral detector. librosa handles pitch/tempo DSP, and bundled FFmpeg handles audio decoding and MP3 output. All weights are included; local MPS acceleration is used on Apple Silicon.
-
-Audio files work without a network connection. YouTube import needs internet and can fail when YouTube restricts access. SongLab does not import cookies, use accounts, or bypass protected access; use an audio file when a URL cannot be retrieved.
-
-Projects, stems, renders and edits are stored in `~/Library/Application Support/SongLab`. Choose **Файл → Папка проектов** to open it. No accounts, analytics or cloud audio uploads are used.
-
-## Installation and updates
-
-Quit SongLab before updating. The `.pkg` installs `/Applications/SongLab.app`, preserving user projects. This beta is signed ad hoc and is **not Apple-notarized**. A downloaded package may require a package-specific exception in macOS Privacy & Security. Do not disable system security globally. [Installation notes](INSTALL-RU.txt).
-
-This installer targets Apple Silicon only. Intel Macs, Windows, iPhone and plug-in formats are not included. Reserve about 1.5 GB for the app, plus project audio. Longer songs use more memory; 16 GB RAM is recommended. Files are limited to 500 MB and 30 minutes.
-
-## Development and validation
-
-[Build and tests](docs/BUILD.md) · [Automated checks](https://github.com/maximprokopchuk/SongLab/actions) · [Third-party notices](Licences/THIRD-PARTY.md)
-
-The native application is compiled and its audio engine is tested through offline rendering, without opening the GUI or playing through a device. Python tests cover real-model inference, pitch/tempo processing, exports and the private worker protocol. The release includes the package; installation and interactive GUI verification are left to the user.
-
-Source is [AGPL-3.0](LICENSE), matching the companion [RIFT](https://github.com/maximprokopchuk/RiftAmp) project. Third-party components retain their licenses.
+Source: [AGPL-3.0](LICENSE), matching companion [RIFT](https://github.com/maximprokopchuk/RiftAmp). Third-party licenses remain applicable. Release checks use headless workers, offline audio rendering and offscreen score previews. Building does not install or open the application.

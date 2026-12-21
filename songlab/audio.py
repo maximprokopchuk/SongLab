@@ -171,57 +171,27 @@ def separate(job, project_id):
         tracks.append({"id": name, "label": LABELS[name], "file": path.name, "waveform": waveform(path)})
     job.report(96, "Сохранение дорожек…")
     settings = storage.load(project_id)["settings"]
-    settings["semitones"], settings["tempo"] = 0, 1
     return storage.update(project_id, stems=tracks, settings=settings, render=None, audio_revision=time.time())
 
 
-def render(job, project_id, semitones, tempo):
-    import librosa
-    directory = storage.project_dir(project_id)
-    project = storage.load(project_id)
-    sources = [track["id"] for track in project["stems"]] or ["original"]
-    tag = f"p{int(semitones):+d}_t{int(round(tempo * 100)):03d}"
-    target = directory / "renders" / tag
-    target.mkdir(parents=True, exist_ok=True)
-    rendered = {}
-    for index, name in enumerate(sources):
-        job.report(3 + 92 * index / len(sources), f"Транспонирование и темп · {LABELS[name]}")
-        if semitones == 0 and tempo == 1:
-            rendered[name] = f"{name}.wav"
-            continue
-        output = target / f"{name}.wav"
-        if not output.exists():
-            y = read(directory / f"{name}.wav")
-            if semitones:
-                y = librosa.effects.pitch_shift(y, sr=SR, n_steps=semitones)
-            if tempo != 1:
-                y = librosa.effects.time_stretch(y, rate=tempo)
-            temporary = output.with_suffix(".tmp.wav")
-            sf.write(temporary, y.T, SR, subtype="FLOAT")
-            temporary.replace(output)
-        rendered[name] = str(output.relative_to(directory))
-    settings = storage.load(project_id)["settings"]
-    settings.update(semitones=semitones, tempo=tempo)
-    return storage.update(project_id, settings=settings, render=rendered, audio_revision=time.time())
-
-
-def export_mix(job, project_id, gains, muted, fmt, start=0, end=0, original=False):
+def export_mix(job, project_id, gains, muted, fmt, start=0, end=0, original=False, tempo=None, semitones=None):
     project = storage.load(project_id)
     directory = storage.project_dir(project_id)
     sources = [track["id"] for track in project["stems"]] or ["original"]
     if original:
         sources = ["original"]
-    render_files = project.get("render") or {}
-    tempo = project["settings"]["tempo"] if not original else 1
-    start_frame = int(start / tempo * SR)
-    end_frame = int((end or project["duration"]) / tempo * SR)
+    tempo = project['settings']['tempo'] if tempo is None else float(tempo)
+    semitones = project['settings']['semitones'] if semitones is None else int(semitones)
+    if not .25 <= tempo <= 2 or not -12 <= semitones <= 12: raise ValueError('Некорректный темп или транспонирование')
+    start_frame = int(max(0,start) * SR)
+    end_frame = int(min(end or project['duration'],project['duration']) * SR)
     mix = None
     for index, name in enumerate(sources):
         job.report(5 + 65 * index / len(sources), f"Сведение · {LABELS[name]}")
-        if name in muted:
+        if not original and name in muted:
             continue
-        gain = float(gains.get(name, 1))
-        path = directory / (render_files.get(name, f"{name}.wav") if not original else "original.wav")
+        gain = 1 if original else float(gains.get(name, 1))
+        path = directory / f"{name}.wav"
         with sf.SoundFile(path) as file:
             file.seek(min(start_frame, len(file)))
             data = file.read(max(0, end_frame - start_frame), dtype="float32", always_2d=True)
@@ -231,6 +201,13 @@ def export_mix(job, project_id, gains, muted, fmt, start=0, end=0, original=Fals
         mix[:length] += data[:length] * gain
     if mix is None or not len(mix):
         raise ValueError("Включите хотя бы одну дорожку и выберите непустой фрагмент")
+    if semitones or tempo != 1:
+        import librosa
+        job.check(); job.report(72,'Тональность и скорость экспортируемого минуса…')
+        y=mix.T
+        if semitones: y=librosa.effects.pitch_shift(y,sr=SR,n_steps=semitones)
+        if tempo != 1: y=librosa.effects.time_stretch(y,rate=tempo)
+        mix=y.T
     # Only reduce gain when needed; never normalize quiet music upward.
     peak = float(np.max(np.abs(mix)))
     if peak > 0.98:

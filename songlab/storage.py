@@ -38,7 +38,7 @@ def create(title):
     data = {"id": project_id, "title": title[:200], "created": time.time(),
             "duration": 0, "stems": [], "analysis": {}, "transcriptions": {},
             "settings": {"semitones": 0, "tempo": 1.0, "gains": {}, "muted": [],
-                         "loop_a": 0, "loop_b": 0, "loop": False}}
+                         "loop_a": 0, "loop_b": 0, "loop": False,"count_in":1}}
     save(data)
     return data
 

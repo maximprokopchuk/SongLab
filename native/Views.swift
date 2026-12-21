@@ -113,7 +113,7 @@ struct MainView: View {
             Button("Понятно",role:.cancel) { model.error = nil }
         } message: { Text(model.error ?? "") }
         .onDrop(of:[UTType.fileURL],isTargeted:$dropping) { providers in
-            guard !model.busy, !model.notesDirty, let first = providers.first else { return false }
+            guard !model.busy, let first = providers.first else { return false }
             first.loadItem(forTypeIdentifier:UTType.fileURL.identifier,options:nil) { item,_ in
                 let url: URL?
                 if let data = item as? Data { url = URL(dataRepresentation:data,relativeTo:nil) }
@@ -126,7 +126,7 @@ struct MainView: View {
     private var workspacePicker: some View {
         Picker("Рабочая область",selection:$model.tab) {
             Text("Микшер").tag("mixer"); Text("Ноты и табы").tag("score")
-        }.pickerStyle(.segmented).frame(width:260).disabled(model.busy)
+        }.labelsHidden().pickerStyle(.segmented).frame(width:260).disabled(model.busy)
     }
     private func songHeader(_ p: Project) -> some View {
         HStack(alignment:.center) {
@@ -138,14 +138,14 @@ struct MainView: View {
                     Text("·").foregroundStyle(.tertiary)
                     Button(p.keyName(original:model.original)) { showMetadata = true }.buttonStyle(.plain)
                     Text("·").foregroundStyle(.tertiary)
-                    Button("\(Int(((p.analysis.bpm ?? 120)*(model.original ? 1:p.settings.tempo)).rounded())) BPM") { showMetadata = true }.buttonStyle(.plain)
+                    Button("\(Int(((p.analysis.bpm ?? 120)*(p.settings.tempo)).rounded())) BPM") { showMetadata = true }.buttonStyle(.plain)
                     if p.analysis.estimated == true { Text("≈ авто").foregroundStyle(.tertiary) }
                 }.font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment:.trailing,spacing:11) {
                 Button("Экспорт минуса",systemImage:"square.and.arrow.up") { showExport = true }.controlSize(.large).disabled(model.busy || p.duration <= 0)
-                Toggle("Оригинал",isOn:Binding(get:{model.original},set:model.setOriginal)).toggleStyle(.switch).font(.caption).disabled(model.busy)
+                Toggle("Полный микс",isOn:Binding(get:{model.original},set:model.setOriginal)).toggleStyle(.switch).font(.caption).disabled(model.busy)
             }
         }
     }
@@ -154,7 +154,7 @@ struct MainView: View {
             Spacer(minLength:10)
             Text("МЕСТО ДЛЯ ТВОЕЙ МУЗЫКИ").font(.system(size:10,weight:.semibold)).tracking(2).foregroundStyle(accent)
             Text("Разбери песню.\nСыграй по-своему.").font(.system(size:46,weight:.semibold,design:.rounded)).lineSpacing(1)
-            Text("Убери гитару и играй под минус. Оставь вокал для разбора.\nМеняй тональность, замедляй и находи свои ноты.").font(.body).foregroundStyle(.secondary).lineSpacing(6)
+            Text("Убери гитару и играй под минус. Оставь вокал для разбора.\nИмпортируй MusicXML, меняй тональность и темп на лету.").font(.body).foregroundStyle(.secondary).lineSpacing(6)
             HStack(spacing:20) {
                 Button("Добавить песню",systemImage:"plus") { model.showImport = true }.buttonStyle(.borderedProminent).controlSize(.large)
                 Button("Попробовать демо",action:model.demo).controlSize(.large)
@@ -178,24 +178,6 @@ struct MainView: View {
     }
     private func mixerPanel(_ p: Project) -> some View {
         VStack(alignment:.leading,spacing:18) {
-            HStack(spacing:28) {
-                VStack(alignment:.leading,spacing:9) {
-                    Text("ТРАНСПОНИРОВАНИЕ").font(.caption2).foregroundStyle(.secondary)
-                    HStack(spacing:13) {
-                        Button { model.pendingPitch = max(-12,model.pendingPitch-1) } label: { Image(systemName:"minus") }
-                        Text(String(format:"%+d",model.pendingPitch)).font(.title2).monospacedDigit().frame(width:40)
-                        Button { model.pendingPitch = min(12,model.pendingPitch+1) } label: { Image(systemName:"plus") }
-                        Text("полутонов").font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Divider().frame(height:46)
-                VStack(alignment:.leading,spacing:9) {
-                    Text("СКОРОСТЬ").font(.caption2).foregroundStyle(.secondary)
-                    HStack { Slider(value:$model.pendingSpeed,in:50...150,step:5).frame(minWidth:100,maxWidth:185); Text("\(Int(model.pendingSpeed))%").monospacedDigit().frame(width:43) }
-                }
-                Spacer(minLength:0)
-                Button(model.changedAudio ? "Применить изменения":"Применено ✓",action:model.applyAudio).disabled(!model.changedAudio)
-            }.padding(18).background(Color(nsColor:.controlBackgroundColor)).clipShape(RoundedRectangle(cornerRadius:10))
             HStack {
                 Text("ПАРТИИ · \(p.stems.count) / 6").font(.caption2).tracking(1).foregroundStyle(.secondary)
                 Spacer()
@@ -242,10 +224,10 @@ struct TransportView: View {
         VStack(spacing:13) {
             HStack(spacing:16) {
                 Button { model.seek(0) } label: { Image(systemName:"backward.end.fill") }.help("В начало")
-                Button(action:model.togglePlay) { Image(systemName:model.playing ? "pause.fill":"play.fill").frame(width:21,height:20) }.buttonStyle(.borderedProminent).controlSize(.large).disabled(model.busy)
-                Text(clockText(model.position/model.player.ratio)).font(.system(.caption,design:.monospaced)).frame(width:40)
+                Button(action:model.togglePlay) { Group { if let count=model.countdown { Text(String(count)).fontWeight(.bold) } else { Image(systemName:model.playing ? "pause.fill":"play.fill") } }.frame(width:21,height:20) }.buttonStyle(.borderedProminent).controlSize(.large).disabled(model.busy)
+                Text(clockText(model.position)).font(.system(.caption,design:.monospaced)).frame(width:40)
                 Slider(value:$model.position,in:0...max(0.01,model.project?.duration ?? 1),onEditingChanged:model.editingSeek).disabled(model.busy)
-                Text(clockText((model.project?.duration ?? 0)/model.player.ratio)).font(.system(.caption,design:.monospaced)).foregroundStyle(.secondary)
+                Text(clockText(model.project?.duration ?? 0)).font(.system(.caption,design:.monospaced)).foregroundStyle(.secondary)
                 Image(systemName:"speaker.wave.2").foregroundStyle(.secondary)
                 Slider(value:$model.master,in:0...1).frame(width:75).onChange(of:model.master) { _,_ in model.updateMix() }
             }
@@ -256,9 +238,22 @@ struct TransportView: View {
                 Button("B · \(clockText((model.project?.settings.loop_b ?? 0) > 0 ? model.project!.settings.loop_b : (model.project?.duration ?? 0)))") { model.mark("B") }.help("Конец в текущей позиции")
                 Button("Уточнить") { showLoop = true }
                 Spacer()
-                Text(model.original ? "Исходная запись":"Пробел — играть / пауза").foregroundStyle(.tertiary)
+                Picker("Отсчёт",selection:Binding(get:{model.project?.settings.count_in ?? 1},set:model.setCountIn)) { Text("Нет").tag(0); Text("1 такт").tag(1); Text("2 такта").tag(2) }.frame(width:160)
             }.font(.caption).disabled(model.busy)
-        }.padding(.horizontal,24).padding(.vertical,16).background(.bar)
+            HStack(spacing:8) {
+                Text("Темп").font(.caption).foregroundStyle(.secondary)
+                Button("−5") { model.changeSpeed(-5) }.help("[ — замедлить на 5%")
+                Slider(value:Binding(get:{model.pendingSpeed},set:model.setSpeed),in:25...200,step:1).frame(minWidth:80,maxWidth:170)
+                Button("+5") { model.changeSpeed(5) }.help("] — ускорить на 5%")
+                Text("\(Int(model.pendingSpeed))%").monospacedDigit().frame(width:45)
+                ForEach([50,75,100],id:\.self) { value in Button("\(value)%") { model.setSpeed(Double(value)) }.tint(Int(model.pendingSpeed) == value ? accent:nil) }
+                Spacer(minLength:8)
+                Text("Тон").font(.caption).foregroundStyle(.secondary)
+                Button("−") { model.setPitch(model.pendingPitch-1) }
+                Text(String(format:"%+d",model.pendingPitch)).monospacedDigit().frame(width:26)
+                Button("+") { model.setPitch(model.pendingPitch+1) }
+            }.controlSize(.small).disabled(model.busy)
+        }.padding(.horizontal,20).padding(.vertical,12).background(.bar)
     }
 }
 

@@ -33,17 +33,17 @@ enum PracticePainter {
         for row in layout.rows { for lane in row.lanes {
             let part=layout.parts[lane.partIndex]
             for cell in row.cells { for atom in cell.measure.atoms[lane.partIndex] {
-                let x=cell.x(Double(atom.tick)), time=max(atom.event.start,Double(cell.measure.number*16+atom.tick)*15/layout.bpm)
+                let x=cell.x(Double(atom.tick)), time=atom.event.start
                 if let top=lane.tabTop {
                     let y: CGFloat
-                    if part.stem == "drums" { y=lane.rect.minY+top+CGFloat(drumLane(atom.event.pitch))*layout.gap }
+                    if part.family == "drums" { y=lane.rect.minY+top+CGFloat(drumLane(atom.event.pitch))*layout.gap }
                     else if let string=atom.event.string, string>0 && string<=part.tuning.count, atom.event.fret != nil { y=lane.rect.minY+top+CGFloat(string-1)*layout.gap }
                     else { y=lane.rect.minY+top+CGFloat(part.tuning.count)*layout.gap+5 }
                     result.append(PracticeHit(rect:CGRect(x:x-13,y:y-10,width:26,height:20),atom:atom,stem:part.stem,time:time))
                 }
                 for (i,staff) in lane.staves.enumerated() {
-                    if part.stem == "piano" && ((atom.event.pitch>=60) != (i==0)) { continue }
-                    let y=lane.rect.minY+staff.y(atom.event.pitch,gap:layout.gap)
+                    if part.family == "piano" && (atom.event.staff.map { $0 != i+1 } ?? ((atom.event.pitch>=60) != (i==0))) { continue }
+                    let y=lane.rect.minY+staff.y(atom.event.written_pitch ?? atom.event.pitch,gap:layout.gap)
                     result.append(PracticeHit(rect:CGRect(x:x-12,y:y-10,width:24,height:20),atom:atom,stem:part.stem,time:time))
                 }
             } }
@@ -52,15 +52,15 @@ enum PracticePainter {
     }
     static func rhythm(_ groups: [(Int,[PracticeAtom])], cell: PracticeCell, y: CGFloat, gap: CGFloat, color: NSColor) {
         for (tick,atoms) in groups {
-            let length=atoms.map(\.length).max() ?? 4, x=cell.x(Double(tick))
+            let length=atoms.map { $0.rhythm(cell.measure.quarter) }.max() ?? 4, x=cell.x(Double(tick))
             if length>=16 { continue }
             line(CGPoint(x:x,y:y-16),CGPoint(x:x,y:y+11),color:color,width:1.2)
             if length>=8 { let p=NSBezierPath(ovalIn:CGRect(x:x-4,y:y+8,width:8,height:5)); p.lineWidth=1.1; color.setStroke(); p.stroke() }
             let flags=length<=1 ? 2:(length<=3 ? 1:0)
-            let neighbors=groups.filter { $0.0/4 == tick/4 && ($0.1.map(\.length).max() ?? 4)<=3 }
+            let neighbors=groups.filter { $0.0/cell.measure.quarter == tick/cell.measure.quarter && ($0.1.map { $0.rhythm(cell.measure.quarter) }.max() ?? 4)<=3 }
             for flag in 0..<flags {
                 let yy=y+11-CGFloat(flag)*5
-                if let next=neighbors.first(where: { $0.0>tick }), flag==0 || (next.1.map(\.length).max() ?? 4)<=1 {
+                if let next=neighbors.first(where: { $0.0>tick }), flag==0 || (next.1.map { $0.rhythm(cell.measure.quarter) }.max() ?? 4)<=1 {
                     line(CGPoint(x:x,y:yy),CGPoint(x:cell.x(Double(next.0)),y:yy),color:color,width:3)
                 } else if neighbors.contains(where: { $0.0<tick }) {
                     if flag>0 { line(CGPoint(x:x-7,y:yy),CGPoint(x:x,y:yy),color:color,width:3) }
@@ -68,39 +68,40 @@ enum PracticePainter {
                     let p=NSBezierPath(); p.move(to:CGPoint(x:x,y:yy)); p.curve(to:CGPoint(x:x+8,y:yy-12),controlPoint1:CGPoint(x:x+10,y:yy-2),controlPoint2:CGPoint(x:x+11,y:yy-8)); p.lineWidth=1.5; color.setStroke(); p.stroke()
                 }
             }
-            if [3,6,12].contains(length) { color.setFill(); NSBezierPath(ovalIn:CGRect(x:x+5,y:y+2,width:3,height:3)).fill() }
+            if atoms.contains(where: { ($0.event.dots ?? 0)>0 }) || (atoms.allSatisfy { $0.event.note_type == nil } && [3,6,12].contains(length)) { color.setFill(); NSBezierPath(ovalIn:CGRect(x:x+5,y:y+2,width:3,height:3)).fill() }
         }
     }
     static func draw(_ layout: PracticeLayout, dirty: CGRect, position: Double, muted: Set<String> = [], loop: ClosedRange<Double>? = nil, selected: String? = nil) {
         NSColor.white.setFill(); dirty.fill()
-        let currentBar=max(0,min(layout.totalBars-1,Int(position*layout.bpm/240)))
+        let currentBar=layout.bar(at:position)?.measure.number ?? 0
         for row in layout.rows where row.rect.intersects(dirty) {
             let top=row.rect.minY+36, bottom=row.rect.maxY-8
             if let cell=row.cells.first(where: { $0.measure.number == currentBar }) {
                 blue.withAlphaComponent(0.055).setFill(); CGRect(x:cell.rect.minX,y:top-8,width:cell.rect.width,height:bottom-top+8).fill()
             }
             for cell in row.cells {
-                text(String(cell.measure.number+1),x:cell.rect.minX+8,y:row.rect.minY,size:13,color:cell.measure.number == currentBar ? blue:mutedInk,bold:true)
-                text(clockText(Double(cell.measure.number)*240/layout.bpm),x:cell.rect.minX+36,y:row.rect.minY+1,size:10,color:mutedInk)
+                text(cell.measure.label,x:cell.rect.minX+8,y:row.rect.minY,size:13,color:cell.measure.number == currentBar ? blue:mutedInk,bold:true)
+                text(clockText(cell.measure.start),x:cell.rect.minX+36,y:row.rect.minY+1,size:10,color:mutedInk)
+                text("\(cell.measure.beats)/\(cell.measure.beatType)",x:cell.rect.minX+76,y:row.rect.minY+1,size:10,color:mutedInk)
                 if let loop {
-                    let a=max(Double(cell.measure.number)*240/layout.bpm,loop.lowerBound), b=min(Double(cell.measure.number+1)*240/layout.bpm,loop.upperBound)
-                    if b>a { let x=cell.x(a*layout.bpm/15-Double(cell.measure.number*16)); blue.withAlphaComponent(0.08).setFill(); CGRect(x:x,y:top,width:cell.x(b*layout.bpm/15-Double(cell.measure.number*16))-x,height:bottom-top).fill() }
+                    let a=max(cell.measure.start,loop.lowerBound), b=min(cell.measure.end,loop.upperBound)
+                    if b>a { let x=cell.x(cell.measure.tick(a)); blue.withAlphaComponent(0.08).setFill(); CGRect(x:x,y:top,width:cell.x(cell.measure.tick(b))-x,height:bottom-top).fill() }
                 }
-                for tick in [0,4,8,12] {
+                for tick in cell.measure.beatTicks {
                     let x=cell.x(Double(tick))
                     line(CGPoint(x:x,y:top-6),CGPoint(x:x,y:bottom),color:NSColor(calibratedWhite:0.94,alpha:1),width:0.6)
-                    text(String(tick/4+1),x:x,y:row.rect.minY+19,size:9,color:mutedInk,centered:true)
+                    text(String(tick/max(1,cell.measure.quarter*4/cell.measure.beatType)+1),x:x,y:row.rect.minY+19,size:9,color:mutedInk,centered:true)
                 }
             }
             for lane in row.lanes {
                 let part=layout.parts[lane.partIndex], color=muted.contains(part.stem) ? mutedInk:ink
-                text(stemNames[part.stem] ?? part.stem,x:22,y:lane.rect.minY+5,size:12,color:color,bold:true)
-                text(part.stringed ? (layout.mode == "notes" ? "Ноты · 4/4":"TAB · 4/4"):(part.stem == "drums" ? "BD / SN / HH":"4/4"),x:22,y:lane.rect.minY+23,size:9,color:mutedInk)
+                text(String(part.displayName.prefix(17)),x:22,y:lane.rect.minY+5,size:12,color:color,bold:true)
+                text(part.stringed ? (layout.mode == "notes" ? "Ноты":"TAB"):(part.family == "drums" ? "BD / SN / HH":"Ноты"),x:22,y:lane.rect.minY+23,size:9,color:mutedInk)
                 for cell in row.cells {
                     let atoms=cell.measure.atoms[lane.partIndex]
                     let groups=Dictionary(grouping:atoms,by:\.tick).sorted { $0.key<$1.key }.map { ($0.key,$0.value) }
                     if let tab=lane.tabTop {
-                        let drum=part.stem == "drums", strings=drum ? 5:part.tuning.count, y=lane.rect.minY+tab
+                        let drum=part.family == "drums", strings=drum ? 5:part.tuning.count, y=lane.rect.minY+tab
                         for string in 0..<strings {
                             let yy=y+CGFloat(string)*layout.gap
                             line(CGPoint(x:cell.rect.minX,y:yy),CGPoint(x:cell.rect.maxX,y:yy),color:grid)
@@ -123,8 +124,8 @@ enum PracticePainter {
                                         else { color.setFill(); NSBezierPath(ovalIn:CGRect(x:x-5,y:yy-3,width:10,height:6)).fill() }
                                     } else if let string=event.string, let fret=event.fret, string>0 && string<=strings {
                                         guard used.insert(string).inserted else { continue }
-                                        let yy=y+CGFloat(string-1)*layout.gap, value=atom.continued ? "(\(fret))":String(fret)
-                                        let f=atom.continued ? layout.fontSize*0.75:layout.fontSize
+                                        let yy=y+CGFloat(string-1)*layout.gap, value=event.dead == true ? "×":(atom.continued ? "(\(fret))":String(fret))
+                                        let f=(atom.event.grace == true || atom.continued) ? layout.fontSize*0.75:layout.fontSize
                                         let width=max(layout.fontSize,CGFloat(value.count)*f*0.65+4)
                                         NSColor.white.setFill(); CGRect(x:x-width/2,y:yy-f*0.6,width:width,height:f*1.25).fill()
                                         text(value,x:x,y:yy-f*0.64,size:f,color:event.id == selected ? blue:color,bold:false,centered:true)
@@ -135,8 +136,20 @@ enum PracticePainter {
                             }
                             let rhythmY=y+CGFloat(strings-1)*layout.gap+30
                             rhythm(groups,cell:cell,y:rhythmY,gap:layout.gap,color:color)
-                            for beat in 0..<4 where !atoms.contains(where: { $0.tick<(beat+1)*4 && $0.tick+$0.length>beat*4 }) {
-                                ScoreGlyphs.draw("E4E5",at:CGPoint(x:cell.x(Double(beat*4))+3,y:y+layout.gap*1.6),gap:layout.gap*0.65,color:mutedInk)
+                            for (tick,events) in groups {
+                                let marks=Set(events.flatMap { $0.event.techniques ?? [] })
+                                let x=cell.x(Double(tick))
+                                var labels:[String]=[]
+                                if marks.contains("palm-mute") { labels.append("P.M.") }
+                                if marks.contains("vibrato") { labels.append("∿") }
+                                if marks.contains(where: { $0.contains("harmonic") }) { labels.append("◇") }
+                                if marks.contains("slide:start") { labels.append("/ gl.") }
+                                if marks.contains(where: { $0.hasPrefix("bend:") }) { labels.append("↗"+marks.filter { $0.hasPrefix("bend:") }.sorted().first!.dropFirst(5)) }
+                                if marks.contains("hammer-on:start") { labels.append("H") }
+                                if marks.contains("pull-off:start") { labels.append("P") }
+                                if marks.contains(where: { $0.hasPrefix("tap") }) { labels.append("T") }
+                                if let n=events.compactMap({$0.event.tuplet}).first, n>1 { text(String(n),x:x,y:rhythmY+16,size:10,color:color,centered:true) }
+                                text(labels.joined(separator:" "),x:x,y:y-30,size:10,color:color,centered:true)
                             }
                         }
                     }
@@ -147,16 +160,16 @@ enum PracticePainter {
                         if cell.measure.number == row.cells.first?.measure.number {
                             ScoreGlyphs.draw(staff.bass ? "E062":"E050",at:CGPoint(x:70,y:staffTop+(staff.bass ? 1:3)*gap),gap:gap*0.9,color:color)
                         }
-                        let notes=atoms.filter { part.stem != "piano" || (($0.event.pitch>=60)==(staffIndex==0)) }
+                        let notes=atoms.filter { part.family != "piano" || ($0.event.staff.map { $0 == staffIndex+1 } ?? (($0.event.pitch>=60)==(staffIndex==0))) }
                         if notes.isEmpty { ScoreGlyphs.draw("E4E3",at:CGPoint(x:cell.rect.midX-6,y:staffTop+gap),gap:gap*0.75,color:color) }
                         for (tick,events) in Dictionary(grouping:notes,by:\.tick).sorted(by: { $0.key<$1.key }) {
-                            let x=cell.x(Double(tick)), minLength=events.map(\.length).min() ?? 4
+                            let x=cell.x(Double(tick)), minLength=events.map { $0.rhythm(cell.measure.quarter) }.min() ?? 4
                             var ys: [CGFloat]=[]
                             for atom in events {
-                                let yy=lane.rect.minY+staff.y(atom.event.pitch,gap:gap); ys.append(yy)
+                                let yy=lane.rect.minY+staff.y(atom.event.written_pitch ?? atom.event.pitch,gap:gap); ys.append(yy)
                                 if yy>staffTop+4*gap { var ledger=staffTop+5*gap; while ledger<=yy+1 { line(CGPoint(x:x-9,y:ledger),CGPoint(x:x+9,y:ledger),color:color,width:1); ledger += gap } }
                                 if yy<staffTop { var ledger=staffTop-gap; while ledger>=yy-1 { line(CGPoint(x:x-9,y:ledger),CGPoint(x:x+9,y:ledger),color:color,width:1); ledger -= gap } }
-                                let glyph=atom.length>=16 ? "E0A2":(atom.length>=8 ? "E0A3":"E0A4")
+                                let glyph=atom.rhythm(cell.measure.quarter)>=16 ? "E0A2":(atom.rhythm(cell.measure.quarter)>=8 ? "E0A3":"E0A4")
                                 ScoreGlyphs.draw(glyph,at:CGPoint(x:x-gap*0.45,y:yy),gap:gap*0.8,color:atom.event.id == selected ? blue:color)
                                 if [1,3,6,8,10].contains((atom.event.pitch%12+12)%12) { ScoreGlyphs.draw("E262",at:CGPoint(x:x-19,y:yy),gap:gap*0.75,color:color) }
                                 if atom.continued { let p=NSBezierPath(); p.move(to:CGPoint(x:x-10,y:yy+10)); p.curve(to:CGPoint(x:x+4,y:yy+10),controlPoint1:CGPoint(x:x-7,y:yy+17),controlPoint2:CGPoint(x:x+1,y:yy+17)); color.setStroke(); p.lineWidth=1; p.stroke() }
@@ -197,7 +210,7 @@ final class PracticeCanvas: NSView {
     func setPosition(_ value: Double) {
         guard let layout=scoreLayout else { position=value; return }
         let old=layout.cursor(at:position), new=layout.cursor(at:value)
-        if layout.row(at:position)?.index != layout.row(at:value)?.index || Int(position*layout.bpm/240) != Int(value*layout.bpm/240) {
+        if layout.row(at:position)?.index != layout.row(at:value)?.index || layout.bar(at:position)?.measure.number != layout.bar(at:value)?.measure.number {
             if let row=layout.row(at:position) { setNeedsDisplay(row.rect) }; if let row=layout.row(at:value) { setNeedsDisplay(row.rect) }
         } else { if let old { setNeedsDisplay(old.insetBy(dx:-7,dy:-7)) }; if let new { setNeedsDisplay(new.insetBy(dx:-7,dy:-7)) } }
         position=value
@@ -210,9 +223,9 @@ final class PracticeCanvas: NSView {
         }
         guard let layout=scoreLayout, let row=layout.rows.first(where: { $0.rect.contains(point) }), let cell=row.cells.first(where: { point.x >= $0.rect.minX && point.x <= $0.rect.maxX }) else { return }
         let ticks=cell.measure.ticks
-        let a=ticks.last(where: { cell.x(Double($0))<=point.x }) ?? 0, b=ticks.first(where: { cell.x(Double($0))>=point.x }) ?? 16
+        let a=ticks.last(where: { cell.x(Double($0))<=point.x }) ?? 0, b=ticks.first(where: { cell.x(Double($0))>=point.x }) ?? cell.measure.length
         let fraction=max(0,min(1,(point.x-cell.x(Double(a)))/max(1,cell.x(Double(b))-cell.x(Double(a)))))
-        onSeek?(min(layout.duration,(Double(cell.measure.number*16+a)+Double(b-a)*Double(fraction))*15/layout.bpm))
+        onSeek?(max(0,min(layout.duration,cell.measure.time(Double(a)+Double(b-a)*Double(fraction)))))
     }
     override func keyDown(with event: NSEvent) {
         guard let layout=scoreLayout else { return }
@@ -258,7 +271,7 @@ struct NativePracticeView: NSViewRepresentable {
         let muted=Set(document.project.settings.muted)
         let loop=document.project.settings.loop && document.project.settings.loop_b>document.project.settings.loop_a ? document.project.settings.loop_a...document.project.settings.loop_b:nil
         if c.canvas.muted != muted || c.canvas.loop != loop { c.canvas.muted=muted; c.canvas.loop=loop; c.canvas.needsDisplay=true }
-        if c.lastJump != jumpToken { c.lastJump=jumpToken; c.reveal(Double(max(0,jumpBar-1))*240/(document.project.analysis.bpm ?? 120),force:true) }
+        if c.lastJump != jumpToken { c.lastJump=jumpToken; c.reveal(document.bars.flatMap { $0.indices.contains(jumpBar-1) ? $0[jumpBar-1].audio_start:nil } ?? Double(max(0,jumpBar-1))*240/(document.project.analysis.bpm ?? 120),force:true) }
         else if follow { c.reveal(position,force:false) }
     }
     final class Coordinator {
