@@ -1,0 +1,39 @@
+name: Stage verified files for v0.2.0-beta.2
+on:
+  push:
+    branches: ['release/stage-v0.2.0-beta.2']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    if: github.repository == 'maximprokopchuk/SongLab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the exact main builds and attach to the empty draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: maximprokopchuk/SongLab
+          TAG: v0.2.0-beta.2
+          SOURCE: 2cd98f03bd2b25f8e68b805dd21a86432140cfd8
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          mkdir files
+          test "$(gh api repos/$GH_REPO/branches/main --jq .commit.sha)" = "$SOURCE"
+          gh api repos/$GH_REPO/actions/runs/50811735369 | jq -e --arg sha "$SOURCE" --arg repo "$GH_REPO" '.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo and .conclusion == "success" and .path == ".github/workflows/macos-package.yml"'
+          gh run download 50811735369 -n SongLab-macOS-arm64 -D mac
+          (cd mac && sha256sum --strict -c SHA256SUMS.txt)
+          cp mac/*.pkg files/
+          cd files
+          echo 'cccd53a9ad412dd315f30bba3a3ca8ccbb3d847570bcf1fa354bdc87c81c615e  SongLab-0.2.0-beta.2-macOS-arm64.pkg' | sha256sum --strict -c -
+          test "$(ls -1 | wc -l)" = 1
+          sha256sum * > SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
+          gh api repos/$GH_REPO/releases/491262037 | jq -e --arg tag "$TAG" --arg sha "$SOURCE" '.tag_name == $tag and .draft and .target_commitish == $sha and (.assets | length == 0)'
+          gh release upload "$TAG" ./*
