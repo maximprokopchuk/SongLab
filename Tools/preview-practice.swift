@@ -10,8 +10,12 @@ import SwiftUI
         let width=Double(CommandLine.arguments[3]) ?? 1220, height=Double(CommandLine.arguments[4]) ?? 850
         let model=AppModel(preview:document)
         if CommandLine.arguments.count>5 { model.scoreStem=CommandLine.arguments[5] }
+        model.pendingSpeed = document.project.settings.tempo * 100
+        model.pendingPitch = document.project.settings.semitones
+        if CommandLine.arguments.contains("--mixer") { model.tab = "mixer" }
         let content: AnyView
-        if CommandLine.arguments.contains("--full") { content=AnyView(MainView(model:model)) }
+        if CommandLine.arguments.contains("--sync") { content=AnyView(SyncSheet(model:model,isPresented:.constant(true))) }
+        else if CommandLine.arguments.contains("--full") { content=AnyView(MainView(model:model).tint(accent)) }
         else { content=AnyView(NativeScorePanel(model:model)) }
         let view=NSHostingView(rootView:content.frame(width:width,height:height).background(Color(nsColor:.windowBackgroundColor)).preferredColorScheme(.dark))
         view.appearance=NSAppearance(named:.darkAqua)
