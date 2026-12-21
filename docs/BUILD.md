@@ -17,7 +17,7 @@ Tools/build-macos.sh
 python3 Tools/verify-bundle.py Build/SongLab.app --data-dir Build/bundle-check
 ```
 
-Скрипт собирает SwiftUI/AppKit приложение с CPython, зависимостями, FFmpeg и весом Demucs `htdemucs_6s`, проверяет встроенный runtime, подписывает приложение ad hoc и создаёт `Installers/SongLab-0.2.0-beta.2-macOS-arm64.pkg` и `SHA256SUMS.txt`. Приложение не устанавливается и не открывается. Проверка bundle запускает только headless worker в отдельной папке и выполняет разделение демо, импорт синтетического MusicXML, синхронизацию, печатную вёрстку и экспорт.
+Скрипт собирает SwiftUI/AppKit приложение с CPython, зависимостями, FFmpeg и весом Demucs `htdemucs_6s`, проверяет встроенный runtime, подписывает приложение ad hoc и создаёт `Installers/SongLab-0.2.1-beta.1-macOS-arm64.pkg` и `SHA256SUMS.txt`. Приложение не устанавливается и не открывается. Проверка bundle запускает только headless worker в отдельной папке и выполняет разделение демо, импорт синтетического MusicXML, синхронизацию, печатную вёрстку и экспорт.
 
 Пути сборки можно задать переменными `SONGLAB_BUILD_DIR`, `SONGLAB_DIST_DIR`, `SONGLAB_PYTHON_BASE`, `SONGLAB_VENV`, `SONGLAB_MODEL_CACHE`. Используйте чистое окружение из lock-файла; старые Dettato/Basic Pitch/safetensors/ONNX не должны попадать в bundle. Кэш моделей для сборки должен содержать только Demucs.
 
