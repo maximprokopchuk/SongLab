@@ -162,14 +162,10 @@ def export(project_id, stem, fmt):
     directory.mkdir(exist_ok=True)
     target = directory / f"SongLab-{stem}.{fmt}"
     if fmt == "mid":
-        midi = pretty_midi.PrettyMIDI(initial_tempo=bpm)
-        instrument = pretty_midi.Instrument(program=24 if stem == "guitar" else 0)
-        for event in data["notes"]:
-            if 0 <= event["pitch"] <= 127:
-                instrument.notes.append(pretty_midi.Note(velocity=event["velocity"], pitch=event["pitch"],
-                                        start=event["start"] / tempo_ratio, end=event["end"] / tempo_ratio))
-        midi.instruments.append(instrument)
-        midi.write(str(target))
+        from .engraving import NAMES, PROGRAMS
+        from . import midi
+        midi.write(target,[dict(name=NAMES.get(stem,stem),program=PROGRAMS.get(stem,1)-1,
+                                drums=stem=='drums',notes=data['notes'])],bpm,tempo_ratio)
     elif fmt == "musicxml":
         from music21 import stream, note, meter, tempo, metadata
         score = stream.Score()

@@ -332,17 +332,11 @@ def export(project_id, selected, fmt):
     if fmt == "musicxml":
         target.write_text(musicxml(project, parts)[0])
     elif fmt == "mid":
-        import pretty_midi
+        from . import midi
         ratio = project["settings"]["tempo"]
-        midi = pretty_midi.PrettyMIDI(initial_tempo=(project["analysis"].get("bpm") or 120) * ratio)
-        for part in parts:
-            instrument = pretty_midi.Instrument(program=PROGRAMS.get(part["stem"], 1) - 1,
-                                                is_drum=part["stem"] == "drums", name=NAMES[part["stem"]])
-            for n in part["notes"]:
-                if 0 <= n["pitch"] <= 127 and n["end"] > n["start"]:
-                    instrument.notes.append(pretty_midi.Note(n["velocity"], n["pitch"], n["start"] / ratio, n["end"] / ratio))
-            midi.instruments.append(instrument)
-        midi.write(str(target))
+        midi.write(target,[dict(name=NAMES[p['stem']],program=PROGRAMS.get(p['stem'],1)-1,
+                                drums=p['stem']=='drums',notes=p['notes']) for p in parts],
+                   (project['analysis'].get('bpm') or 120)*ratio,ratio)
     else:
         raise ValueError("Выберите MIDI или MusicXML")
     return target
