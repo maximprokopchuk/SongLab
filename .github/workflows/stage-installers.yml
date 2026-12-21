@@ -1,0 +1,41 @@
+name: Stage verified files for v0.2.1-beta.1
+on:
+  push:
+    branches: ['release/stage-v0.2.1-beta.1']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    if: github.repository == 'maximprokopchuk/SongLab'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the exact main builds and attach to the empty draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: maximprokopchuk/SongLab
+          TAG: v0.2.1-beta.1
+          SOURCE: 7421252243ee40b58303a2722fbe16e679ab45d8
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          mkdir files
+          test "$(gh api repos/$GH_REPO/branches/main --jq .commit.sha)" = "$SOURCE"
+          gh api repos/$GH_REPO/actions/runs/50828456447 | jq -e --arg sha "$SOURCE" --arg repo "$GH_REPO" '.head_sha == $sha and .head_branch == "main" and .head_repository.full_name == $repo and .conclusion == "success" and .path == ".github/workflows/macos-package.yml"'
+          gh run download 50828456447 -n SongLab-macOS-arm64 -D mac
+          (cd mac && sha256sum --strict -c SHA256SUMS.txt)
+          cp mac/*.pkg files/
+          cd files
+          test "$(head -c 4 *.pkg)" = xar!
+          test -s SongLab-0.2.1-beta.1-macOS-arm64.pkg
+          for f in *.zip; do if test -f "$f"; then unzip -tq "$f"; fi; done
+          test "$(ls -1 | wc -l)" = 1
+          sha256sum * > SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
+          gh api repos/$GH_REPO/releases/491386055 | jq -e --arg tag "$TAG" --arg sha "$SOURCE" '.tag_name == $tag and .draft and .target_commitish == $sha and (.assets | length == 0)'
+          gh release upload "$TAG" ./*
