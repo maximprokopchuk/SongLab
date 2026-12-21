@@ -149,6 +149,14 @@ struct MainView: View {
             }
         }
     }
+    private func previewWaveform(_ row: Int) -> [Double] {
+        let phase = Double(row)
+        return (0..<150).map { index in
+            let t = Double(index)
+            return abs(sin(t * 0.27 + phase * 2) * cos(t * 0.083 - phase))
+        }
+    }
+
     private var welcome: some View {
         VStack(alignment:.leading,spacing:24) {
             Spacer(minLength:10)
@@ -161,7 +169,7 @@ struct MainView: View {
             }.disabled(model.busy || !model.ready)
             VStack(spacing:12) {
                 ForEach(0..<4) { row in
-                    WaveformView(peaks:(0..<150).map { index in abs(sin(Double(index)*0.27+Double(row)*2)*cos(Double(index)*0.083-Double(row))) },color:stemColor(["vocals","guitar","bass","drums"][row]))
+                    WaveformView(peaks:previewWaveform(row),color:stemColor(["vocals","guitar","bass","drums"][row]))
                         .frame(height:24).opacity(row == 1 ? 0.2:1)
                 }
             }.padding(26).background(Color(nsColor:.controlBackgroundColor)).clipShape(RoundedRectangle(cornerRadius:12)).padding(.top,10)

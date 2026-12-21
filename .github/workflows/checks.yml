@@ -29,7 +29,7 @@ jobs:
           PYTHONPATH: .
         run: .venv/bin/python -m pytest tests -q
   native:
-    runs-on: macos-15
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'macos-15-intel' || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
       - name: Compile native SwiftUI application
@@ -49,3 +49,24 @@ jobs:
         run: |
           swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/PracticeLayout.swift native/PracticeCanvas.swift native/ScoreGlyphs.swift tests/NativePracticeTests.swift -o /tmp/SongLabPracticeTests
           /tmp/SongLabPracticeTests
+
+      - name: Render documentation from the native views
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p shots
+          python3 Tools/preview-example.py > "$RUNNER_TEMP/example.json"
+          sources=()
+          for f in native/*.swift; do
+            if [[ "$f" != native/SongLab.swift ]]; then sources+=("$f"); fi
+          done
+          swiftc -target "$(uname -m)-apple-macosx14.0" "${sources[@]}" Tools/preview-practice.swift -o "$RUNNER_TEMP/preview"
+          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/mixer.png 1280 880 all --full --mixer
+          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/score.png 1340 880 lead --full
+          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/parts.png 1080 700 all
+          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/sync.png 660 440 all --sync
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: SongLab-screens
+          path: shots/*.png
+          if-no-files-found: error
