@@ -10,7 +10,7 @@ final class AppModel: ObservableObject {
     @Published var ready = false
     @Published var busy = false
     @Published var progress = 0.0
-    @Published var message = "Подготовка приложения…"
+    @Published var message = uiText("Preparing SongLab…", "Подготовка приложения…")
     @Published var error: String?
     @Published var showImport = false
     @Published var tab = "mixer"
@@ -36,8 +36,8 @@ final class AppModel: ObservableObject {
     private var settingsKey = ""
 
     init(preview: PracticeDocument? = nil) {
-        if let preview { practice=preview; project=preview.project; projects=[preview.project]; selectedID=preview.project.id; ready=true; tab="score"; message="Готово"; return }
-        bridge.onReady = { [weak self] in self?.ready = true; self?.message = "Готово"; self?.refreshProjects(selectFirst: true) }
+        if let preview { practice=preview; project=preview.project; projects=[preview.project]; selectedID=preview.project.id; ready=true; tab="score"; message=uiText("Ready", "Готово"); return }
+        bridge.onReady = { [weak self] in self?.ready = true; self?.message = uiText("Ready", "Готово"); self?.refreshProjects(selectFirst: true) }
         bridge.onProgress = { [weak self] id, progress, text in
             guard let self, self.currentJob == id else { return }
             self.progress = progress / 100; self.message = text
@@ -56,7 +56,7 @@ final class AppModel: ObservableObject {
     }
     var totalBars: Int { practice?.bars?.count ?? 0 }
     var activeTracks: [Stem] { project?.tracks ?? [] }
-    func fail(_ result: Error) { if result.localizedDescription.contains("отменена") { message = "Обработка отменена" } else { error = result.localizedDescription } }
+    func fail(_ result: Error) { if (result as NSError).domain == NSCocoaErrorDomain && (result as NSError).code == NSUserCancelledError { message = uiText("Processing cancelled", "Обработка отменена") } else { error = result.localizedDescription } }
     func refreshProjects(selectFirst: Bool = false) {
         bridge.request("projects") { [weak self] result in
             guard let self else { return }
@@ -84,30 +84,30 @@ final class AppModel: ObservableObject {
         if settingsKey != key { settingsKey = key; pendingPitch = value.settings.semitones; pendingSpeed = value.settings.tempo*100 }
         if reloadAudio, value.duration > 0 {
             player.pause(); playing = false
-            do { try player.load(value, original: original); updateMix() } catch { self.error = "Не удалось прочитать аудиодорожки: \(error.localizedDescription)" }
+            do { try player.load(value, original: original); updateMix() } catch { self.error = uiText("Could not read the audio tracks. \(error.localizedDescription)", "Не удалось прочитать аудиодорожки: \(error.localizedDescription)") }
         }
         if tab == "score" { loadScore() }
     }
     func task(_ command: String, _ payload: [String: Any] = [:], onResult: ((Any) throws -> Void)? = nil) {
         guard !busy else { return }
         flushLive()
-        player.pause(); position=player.position; countdown=nil; playing = false; busy = true; progress = 0; message = "В очереди…"
+        player.pause(); position=player.position; countdown=nil; playing = false; busy = true; progress = 0; message = uiText("Queued…", "В очереди…")
         currentJob = bridge.request(command, payload) { [weak self] result in
             guard let self else { return }
             self.busy = false
             do {
                 let value = try result.get()
                 if let onResult { try onResult(value) } else { self.useProject(try decode(Project.self, value)) }
-                if !self.busy { self.message = "Готово" }
+                if !self.busy { self.message = uiText("Ready", "Готово") }
             } catch { self.fail(error) }
             self.refreshProjects()
         }
     }
-    func cancel() { bridge.cancel(currentJob); message = "Остановка после текущего фрагмента…" }
+    func cancel() { bridge.cancel(currentJob); message = uiText("Stopping after the current segment…", "Остановка после текущего фрагмента…") }
     func chooseFile(separate: Bool = true) {
         guard !busy else { return }
         let panel = NSOpenPanel(); panel.allowedContentTypes = [.audio]; panel.allowsMultipleSelection = false; panel.canChooseDirectories = false
-        panel.message = "MP3, WAV, FLAC, M4A · до 500 МБ и 30 минут"
+        panel.message = uiText("MP3, WAV, FLAC, M4A · up to 500 MB and 30 minutes", "MP3, WAV, FLAC, M4A · до 500 МБ и 30 минут")
         if panel.runModal() == .OK, let url = panel.url { showImport = false; importFile(url, separate: separate) }
     }
     func importFile(_ url: URL, separate: Bool = true) {
@@ -115,13 +115,13 @@ final class AppModel: ObservableObject {
         task("import", ["path":url.path, "separate":separate])
     }
     func chooseScore() {
-        guard !busy, project != nil else { error="Сначала добавьте аудиозапись"; return }
+        guard !busy, project != nil else { error=uiText("Add a recording first", "Сначала добавьте аудиозапись"); return }
         let panel=NSOpenPanel(); panel.allowedContentTypes=["musicxml","mxl","xml"].compactMap { UTType(filenameExtension:$0) }; panel.allowsMultipleSelection=false
-        panel.message="Партитура MusicXML / сжатый MXL с любым количеством партий"
+        panel.message=uiText("MusicXML score or compressed MXL with any number of parts", "Партитура MusicXML / сжатый MXL с любым количеством партий")
         if panel.runModal() == .OK, let url=panel.url { importScore(url) }
     }
     func importScore(_ url: URL) {
-        guard let p=project else { error="Сначала добавьте аудиозапись, затем MusicXML"; return }
+        guard let p=project else { error=uiText("Add a recording before importing MusicXML", "Сначала добавьте аудиозапись, затем MusicXML"); return }
         task("import_score",["project_id":p.id,"path":url.path]) { [weak self] value in
             try self?.usePracticeDocument(value); self?.tab="score"
         }
@@ -171,7 +171,7 @@ final class AppModel: ObservableObject {
         let bar=practice?.bars?.last(where: { $0.audio_start<=position }) ?? practice?.bars?.first
         let scale=bar.map { ($0.audio_end-$0.audio_start)/max(0.001,$0.end-$0.start) } ?? 1
         do { try player.play(settings:p.settings,bpm:bar?.bpm ?? p.analysis.bpm ?? 120,beats:bar?.beats ?? 4,beatType:bar?.beat_type ?? 4,audioScale:scale,countIn:countIn); playing=player.isPlaying }
-        catch { self.error="Не удалось включить аудиовыход: \(error.localizedDescription)" }
+        catch { self.error=uiText("Could not start audio output. \(error.localizedDescription)", "Не удалось включить аудиовыход: \(error.localizedDescription)") }
     }
     func seek(_ value: Double) {
         let resume = player.isPlaying; player.seek(value); position = player.position; playing = false
@@ -202,7 +202,7 @@ final class AppModel: ObservableObject {
     }
     func soloStem(_ id: String) { if solo.contains(id) { solo.remove(id) } else { solo.insert(id) }; updateMix() }
     func preset(_ mute: String?) {
-        guard let p = project, !p.stems.isEmpty else { error = "Сначала разделите песню на партии"; return }
+        guard let p = project, !p.stems.isEmpty else { error = uiText("Separate the song into stems first", "Сначала разделите песню на партии"); return }
         solo.removeAll(); project?.settings.muted = mute.map { [$0] } ?? []
         if mute == nil { project?.settings.gains = [:] }
         if original { setOriginal(false) }; updateMix(); saveSettings()
@@ -210,11 +210,11 @@ final class AppModel: ObservableObject {
     func mark(_ which: String) {
         guard var p = project else { return }
         if which == "A" {
-            guard position < p.duration-0.1 else { error = "Начало должно быть раньше конца песни"; return }
+            guard position < p.duration-0.1 else { error = uiText("Start must be before the end of the song", "Начало должно быть раньше конца песни"); return }
             p.settings.loop_a = position
             if p.settings.loop_b <= position+0.1 { p.settings.loop_b = p.duration }
         } else {
-            guard position > p.settings.loop_a+0.1 else { error = "Конец B должен быть позже начала A"; return }
+            guard position > p.settings.loop_a+0.1 else { error = uiText("End B must follow start A", "Конец B должен быть позже начала A"); return }
             p.settings.loop_b = position
         }
         project = p; saveSettings()
@@ -223,16 +223,16 @@ final class AppModel: ObservableObject {
     func setLoop(_ value: Bool) {
         guard var p = project else { return }
         if p.settings.loop_b <= 0 { p.settings.loop_b = p.duration }
-        if value && p.settings.loop_b <= p.settings.loop_a+0.1 { error = "Конец B должен быть позже начала A"; return }
+        if value && p.settings.loop_b <= p.settings.loop_a+0.1 { error = uiText("End B must follow start A", "Конец B должен быть позже начала A"); return }
         p.settings.loop = value; project = p; saveSettings()
         if playing { player.pause(); playing = false; resume() }
     }
     func setLoopRange(_ a: Double, _ b: Double) {
-        guard let p = project, a >= 0, b > a+0.1, b <= p.duration else { error = "Нужно 0 ≤ A < B ≤ длина песни; фрагмент длиннее 0,1 с"; return }
+        guard let p = project, a >= 0, b > a+0.1, b <= p.duration else { error = uiText("Set A before B within the song and allow more than 0.1 seconds", "Нужно 0 ≤ A < B ≤ длина песни; фрагмент длиннее 0,1 с"); return }
         project?.settings.loop_a = a; project?.settings.loop_b = b; setLoop(true)
     }
     func editMetadata(title: String, bpm: Double, root: Int, mode: String) {
-        guard var p = project, bpm >= 20, bpm <= 400, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { error = "Проверьте название и BPM (20–400)"; return }
+        guard var p = project, bpm >= 20, bpm <= 400, !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { error = uiText("Check the title and tempo (20–400 BPM)", "Проверьте название и BPM (20–400)"); return }
         let names = ["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"]
         p.title = title; p.analysis.bpm = bpm; p.analysis.root = root; p.analysis.mode = mode
         p.analysis.key = names[root]+(mode == "minor" ? " minor" : " major"); p.analysis.estimated = false
@@ -257,8 +257,8 @@ final class AppModel: ObservableObject {
     }
     func deleteProject(_ id: String) {
         guard !busy else { return }
-        let alert = NSAlert(); alert.messageText = "Удалить локальный проект?"; alert.informativeText = "Его копия аудио, партии и правки будут удалены. Исходный загруженный файл останется на месте."
-        alert.addButton(withTitle: "Удалить"); alert.addButton(withTitle: "Отмена")
+        let alert = NSAlert(); alert.messageText = uiText("Delete this local project?", "Удалить локальный проект?"); alert.informativeText = uiText("This removes the project's audio copy, stems and edits. The original source file stays on disk.", "Его копия аудио, партии и правки будут удалены. Исходный загруженный файл останется на месте.")
+        alert.addButton(withTitle: uiText("Delete", "Удалить")); alert.addButton(withTitle: uiText("Cancel", "Отмена"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         task("delete", ["project_id":id]) { [weak self] _ in
             guard let self else { return }
@@ -267,7 +267,7 @@ final class AppModel: ObservableObject {
     }
     func exportMix(_ format: String, loopOnly: Bool) {
         guard let p = project else { return }
-        if loopOnly && p.settings.loop_b <= p.settings.loop_a { error = "Сначала задайте фрагмент A–B"; return }
+        if loopOnly && p.settings.loop_b <= p.settings.loop_a { error = uiText("Set an A–B loop first", "Сначала задайте фрагмент A–B"); return }
         var muted = Set(p.settings.muted)
         if !solo.isEmpty { for stem in p.stems where !solo.contains(stem.id) { muted.insert(stem.id) } }
         task("export", ["project_id":p.id,"gains":p.settings.gains,"muted":Array(muted),"format":format,"original":original,"tempo":p.settings.tempo,"semitones":p.settings.semitones,
@@ -291,7 +291,7 @@ final class AppModel: ObservableObject {
             try FileManager.default.copyItem(at:source,to:temporary)
             if FileManager.default.fileExists(atPath:destination.path) { _ = try FileManager.default.replaceItemAt(destination,withItemAt:temporary) }
             else { try FileManager.default.moveItem(at:temporary,to:destination) }
-        } catch { try? FileManager.default.removeItem(at:temporary); self.error = "Не удалось сохранить файл: \(error.localizedDescription)" }
+        } catch { try? FileManager.default.removeItem(at:temporary); self.error = uiText("Could not save the file. \(error.localizedDescription)", "Не удалось сохранить файл: \(error.localizedDescription)") }
     }
     func printScore() {
         prepareEngraving { [weak self] in self?.printPreparedScore() }

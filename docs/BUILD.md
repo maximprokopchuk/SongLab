@@ -22,9 +22,9 @@ python3 Tools/verify-bundle.py Build/SongLab.app --data-dir Build/bundle-check
 Пути сборки можно задать переменными `SONGLAB_BUILD_DIR`, `SONGLAB_DIST_DIR`, `SONGLAB_PYTHON_BASE`, `SONGLAB_VENV`, `SONGLAB_MODEL_CACHE`. Используйте чистое окружение из lock-файла; старые Dettato/Basic Pitch/safetensors/ONNX не должны попадать в bundle. Кэш моделей для сборки должен содержать только Demucs.
 
 ```sh
-swiftc -DSONGLAB_TESTS native/Models.swift native/AudioPlayer.swift tests/NativeAudioTests.swift -o /tmp/SongLabAudioTests
+swiftc -DSONGLAB_TESTS native/Language.swift native/Models.swift native/AudioPlayer.swift tests/NativeAudioTests.swift -o /tmp/SongLabAudioTests
 /tmp/SongLabAudioTests
-swiftc native/Models.swift native/PracticeLayout.swift native/PracticeCanvas.swift native/ScoreGlyphs.swift tests/NativePracticeTests.swift -o /tmp/SongLabPracticeTests
+swiftc native/Language.swift native/Models.swift native/PracticeLayout.swift native/PracticeCanvas.swift native/ScoreGlyphs.swift tests/NativePracticeTests.swift -o /tmp/SongLabPracticeTests
 /tmp/SongLabPracticeTests
 ```
 
