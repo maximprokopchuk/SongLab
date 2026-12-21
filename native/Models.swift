@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-let stemNames = ["vocals":"Вокал", "guitar":"Гитара", "bass":"Бас", "drums":"Ударные", "piano":"Клавиши", "other":"Остальное", "original":"Оригинал"]
+var stemNames: [String:String] { ["vocals":uiText("Vocals", "Вокал"), "guitar":uiText("Guitar", "Гитара"), "bass":uiText("Bass", "Бас"), "drums":uiText("Drums", "Ударные"), "piano":uiText("Piano", "Клавиши"), "other":uiText("Other", "Остальное"), "original":uiText("Original", "Оригинал")] }
 let stemIcons = ["vocals":"mic", "guitar":"guitars", "bass":"waveform", "drums":"circle.grid.2x2", "piano":"pianokeys", "other":"waveform.path", "original":"music.note"]
 let accent = Color(red: 0.93, green: 0.71, blue: 0.50)
 func stemColor(_ id: String) -> Color {
@@ -62,15 +62,15 @@ struct Project: Codable, Identifiable {
     var render: [String: String]?
     var audio_revision: Double?
     var score_import: ImportedSummary? = nil
-    var tracks: [Stem] { stems.isEmpty ? [Stem(id: "original", label: "Оригинал", file: "original.wav", waveform: waveform)] : stems }
+    var tracks: [Stem] { stems.isEmpty ? [Stem(id: "original", label: uiText("Original", "Оригинал"), file: "original.wav", waveform: waveform)] : stems }
     func audioURL(_ stem: String, original: Bool = false) -> URL {
         URL(fileURLWithPath: directory).appendingPathComponent(original ? "original.wav" : "\(stem).wav")
     }
     func keyName(original: Bool = false) -> String {
-        guard let root = analysis.root else { return analysis.key ?? "Тональность —" }
+        guard let root = analysis.root else { return analysis.key ?? uiText("Key —", "Тональность —") }
         let shift = settings.semitones
         let names = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"]
-        return names[((root + shift) % 12 + 12) % 12] + (analysis.mode == "minor" ? " minor" : " major")
+        return names[((root + shift) % 12 + 12) % 12] + (analysis.mode == "minor" ? uiText(" minor", " минор") : uiText(" major", " мажор"))
     }
 }
 struct NoteEvent: Codable, Identifiable {

@@ -1,20 +1,22 @@
 # SongLab · Backing tracks, scores and tabs
 
-**Download 0.2.0 Beta 2**<br>
-**[macOS PKG · Apple Silicon](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.0-beta.2/SongLab-0.2.0-beta.2-macOS-arm64.pkg)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.0-beta.2/SHA256SUMS.txt)
+**Download 0.2.1 Beta 1**<br>
+**[macOS PKG · Apple Silicon](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SongLab-0.2.1-beta.1-macOS-arm64.pkg)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SHA256SUMS.txt)
 
-**English** · [Русский](README.ru.md) · [Quick start](#start) · [Installation](#installation) · [Help](#help) · [All files](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.0-beta.2)
+**English** · [Русский](README.ru.md) · [Quick start](#start) · [Installation](#installation) · [Help](#help) · [All files](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.1-beta.1)
 
-Make a backing track from a recording, follow the guitar part in a score and loop the difficult bars at your own speed. **SongLab runs locally on Apple Silicon Macs with macOS 14 or later.** The app interface is in Russian.
+Make a backing track from a recording, follow the guitar part in a score and loop the difficult bars at your own speed. **SongLab runs locally on Apple Silicon Macs with macOS 14 or later.**
 
-![SongLab mixer with the guitar muted and the bass and drum levels adjusted](Assets/mixer.png)
+The app opens in English. Choose **Русский** or **English** at the bottom of the sidebar. SongLab remembers your choice.
+
+![SongLab mixer with the guitar muted and the bass and drum levels adjusted](Assets/mixer-en.png)
 
 <a id="start"></a>
 
 ## Quick start
 
-1. Open **SongLab** in Applications. Choose **Попробовать демо** (Try demo) or press **⌘O** to add an MP3, WAV, FLAC or M4A. Leave separation enabled.
-2. In **Микшер** (Mixer), select **Без гитары** (Without guitar). Press **Space** to play. Use **M** to mute a part or **S** to hear it alone.
+1. Open **SongLab** in Applications. Choose **Try the demo** or press **⌘O** to add an MP3, WAV, FLAC or M4A. Leave separation enabled.
+2. In **Mixer**, select **No guitar**. Press **Space** to play. Use **M** to mute a part or **S** to hear it alone.
 3. For tabs, press **⇧⌘O** and import a matching MusicXML, XML or MXL file. You can practise with audio alone.
 
 ## Make your own mix
@@ -25,7 +27,7 @@ All guitar audio shares one stem. A score can show rhythm and lead guitars separ
 
 ## Learn a phrase
 
-![Lead guitar tablature with the first bar highlighted and a loop at 75 percent speed](Assets/score.png)
+![Lead guitar tablature with the first bar highlighted and a loop at 75 percent speed](Assets/score-en.png)
 
 - **Tempo** — Change speed from 25% to 200% without changing pitch. Use **[** and **]** for 5% steps, hold **Option** for 1% steps, or press **⌘0** to reset.
 - **Key** — Transpose by up to 12 semitones in either direction. Displayed tuning changes with the notes. The original fret numbers stay in place.
@@ -33,9 +35,9 @@ All guitar audio shares one stem. A score can show rhythm and lead guitars separ
 
 ## Match the score to the recording
 
-Open **Ноты и табы → Синхронизация…**. Seek to a known downbeat, enter the bar and beat, then choose **Добавить точку здесь** (Add point here). Repeat near the end and apply. Check the middle and add points wherever the timing drifts.
+Open **Score and tabs → Sync…**. Seek to a known downbeat, enter the bar and beat, then choose **Add point here**. Repeat near the end and apply. Check the middle and add points wherever the timing drifts.
 
-![Lead guitar, rhythm guitar and bass parts aligned on one timeline](Assets/parts.png)
+![Lead guitar, rhythm guitar and bass parts aligned on one timeline](Assets/parts-en.png)
 
 Switch between one part and the full score, click a note to seek or follow playback. Export synchronized MIDI, MusicXML or JSON. Use **⌘P** for print or PDF. The screenshots use a sample arrangement rendered in the native app views.
 
@@ -54,7 +56,7 @@ Download the SHA-256 list above. Run the command in your download folder and com
 
 | System | Command |
 |---|---|
-| macOS | `shasum -a 256 SongLab-0.2.0-beta.2-macOS-arm64.pkg` |
+| macOS | `shasum -a 256 SongLab-0.2.1-beta.1-macOS-arm64.pkg` |
 
 </details>
 

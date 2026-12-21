@@ -37,17 +37,21 @@ jobs:
           swiftc -O -target arm64-apple-macosx14.0
           -framework Cocoa -framework SwiftUI -framework AVFoundation -framework AudioToolbox -framework UniformTypeIdentifiers
           native/*.swift -o /tmp/SongLab
+      - name: Verify the language preference and worker translations
+        run: |
+          swiftc native/Language.swift tests/LanguageTests.swift -o /tmp/SongLabLanguage
+          /tmp/SongLabLanguage
       - name: Native audio checks without GUI or device playback
         run: |
-          swiftc -DSONGLAB_TESTS -O -framework Cocoa -framework SwiftUI -framework AVFoundation -framework AudioToolbox native/Models.swift native/AudioPlayer.swift tests/NativeAudioTests.swift -o /tmp/SongLabAudioTests
+          swiftc -DSONGLAB_TESTS -O -framework Cocoa -framework SwiftUI -framework AVFoundation -framework AudioToolbox native/Language.swift native/Models.swift native/AudioPlayer.swift tests/NativeAudioTests.swift -o /tmp/SongLabAudioTests
           /tmp/SongLabAudioTests
       - name: Native score PDF checks without GUI
         run: |
-          swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/ScorePDF.swift tests/NativeScoreTests.swift -o /tmp/SongLabScoreTests
+          swiftc -O -framework Cocoa -framework SwiftUI native/Language.swift native/Models.swift native/ScorePDF.swift tests/NativeScoreTests.swift -o /tmp/SongLabScoreTests
           /tmp/SongLabScoreTests
       - name: Native adaptive tab player checks without GUI
         run: |
-          swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/PracticeLayout.swift native/PracticeCanvas.swift native/ScoreGlyphs.swift tests/NativePracticeTests.swift -o /tmp/SongLabPracticeTests
+          swiftc -O -framework Cocoa -framework SwiftUI native/Language.swift native/Models.swift native/PracticeLayout.swift native/PracticeCanvas.swift native/ScoreGlyphs.swift tests/NativePracticeTests.swift -o /tmp/SongLabPracticeTests
           /tmp/SongLabPracticeTests
 
       - name: Render documentation from the native views
@@ -60,10 +64,14 @@ jobs:
             if [[ "$f" != native/SongLab.swift ]]; then sources+=("$f"); fi
           done
           swiftc -target "$(uname -m)-apple-macosx14.0" "${sources[@]}" Tools/preview-practice.swift -o "$RUNNER_TEMP/preview"
-          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/mixer.png 1280 880 all --full --mixer
-          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/score.png 1340 880 lead --full
-          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/parts.png 1080 700 all
-          "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" shots/sync.png 660 440 all --sync
+          for lang in en ru; do
+            "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" "shots/mixer-$lang.png" 1280 880 all --full --mixer -interfaceLanguage "$lang"
+            "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" "shots/score-$lang.png" 1340 880 lead --full -interfaceLanguage "$lang"
+            "$RUNNER_TEMP/preview" "$RUNNER_TEMP/example.json" "shots/parts-$lang.png" 1080 700 all -interfaceLanguage "$lang"
+          done
+          for screen in mixer score parts; do
+            if cmp -s "shots/$screen-en.png" "shots/$screen-ru.png"; then exit 1; fi
+          done
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch'
         with:

@@ -96,7 +96,7 @@ enum PracticePainter {
             for lane in row.lanes {
                 let part=layout.parts[lane.partIndex], color=muted.contains(part.stem) ? mutedInk:ink
                 text(String(part.displayName.prefix(17)),x:22,y:lane.rect.minY+5,size:12,color:color,bold:true)
-                text(part.stringed ? (layout.mode == "notes" ? "Ноты":"TAB"):(part.family == "drums" ? "BD / SN / HH":"Ноты"),x:22,y:lane.rect.minY+23,size:9,color:mutedInk)
+                text(part.stringed ? (layout.mode == "notes" ? uiText("Notes", "Ноты"):"TAB"):(part.family == "drums" ? "BD / SN / HH":uiText("Notes", "Ноты")),x:22,y:lane.rect.minY+23,size:9,color:mutedInk)
                 for cell in row.cells {
                     let atoms=cell.measure.atoms[lane.partIndex]
                     let groups=Dictionary(grouping:atoms,by:\.tick).sorted { $0.key<$1.key }.map { ($0.key,$0.value) }

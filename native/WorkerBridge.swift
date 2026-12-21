@@ -18,7 +18,7 @@ final class WorkerBridge {
     }
     func start() throws {
         guard process == nil else { return }
-        guard let resources = Bundle.main.resourceURL else { throw failure("Не найдены ресурсы SongLab") }
+        guard let resources = Bundle.main.resourceURL else { throw failure(uiText("SongLab resources are missing", "Не найдены ресурсы SongLab")) }
         let root = dataDirectory
         try FileManager.default.createDirectory(at: root.appendingPathComponent("logs"), withIntermediateDirectories: true)
         let log = root.appendingPathComponent("logs/songlab.log")
@@ -54,7 +54,7 @@ final class WorkerBridge {
         p.terminationHandler = { [weak self] _ in
             DispatchQueue.main.async {
                 guard let self, !self.stopping else { return }
-                let error = self.failure("Вычислительный процесс завершился. Откройте SongLab заново. Лог: Файл → Папка проектов.")
+                let error = self.failure(uiText("The audio worker stopped. Reopen SongLab. Find the log under File → Projects folder.", "Вычислительный процесс завершился. Откройте SongLab заново. Лог: Файл → Папка проектов."))
                 let pending = self.callbacks; self.callbacks.removeAll()
                 for callback in pending.values { callback(.failure(error)) }
                 self.onFailure?(error.localizedDescription)
@@ -69,7 +69,7 @@ final class WorkerBridge {
         let id = UUID().uuidString
         callbacks[id] = completion
         do {
-            guard process?.isRunning == true, let handle = input?.fileHandleForWriting else { throw failure("Локальная обработка ещё не готова") }
+            guard process?.isRunning == true, let handle = input?.fileHandleForWriting else { throw failure(uiText("Local processing is still starting", "Локальная обработка ещё не готова")) }
             var data = try JSONSerialization.data(withJSONObject: ["id": id, "command": command, "payload": payload])
             data.append(10)
             try handle.write(contentsOf: data)
@@ -86,12 +86,12 @@ final class WorkerBridge {
             let line = Data(buffer[..<newline]); buffer.removeSubrange(...newline)
             guard let packet = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any], let event = packet["event"] as? String else { continue }
             if event == "ready" { onReady?(); continue }
-            guard let id = packet["id"] as? String else { if let error = packet["error"] as? String { onFailure?(error) }; continue }
-            if event == "progress" { onProgress?(id, packet["progress"] as? Double ?? 0, packet["message"] as? String ?? "Обработка…"); continue }
+            guard let id = packet["id"] as? String else { if let error = packet["error"] as? String { onFailure?(AppLanguage.workerText(error)) }; continue }
+            if event == "progress" { onProgress?(id, packet["progress"] as? Double ?? 0, AppLanguage.workerText(packet["message"] as? String ?? uiText("Processing…", "Обработка…"))); continue }
             guard let callback = callbacks.removeValue(forKey: id) else { continue }
             if event == "result" { callback(.success(packet["result"] ?? [:])) }
-            else if event == "cancelled" { callback(.failure(failure("Обработка отменена"))) }
-            else { callback(.failure(failure(packet["error"] as? String ?? "Ошибка обработки"))) }
+            else if event == "cancelled" { callback(.failure(NSError(domain: NSCocoaErrorDomain, code: NSUserCancelledError))) }
+            else { callback(.failure(failure(AppLanguage.workerText(packet["error"] as? String ?? uiText("Processing failed", "Ошибка обработки"))))) }
         }
     }
     func stop() {

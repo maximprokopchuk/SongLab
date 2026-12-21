@@ -5,7 +5,7 @@ enum ScorePDF {
         NSColor.white.setFill(); bounds.fill()
         let attributes: [NSAttributedString.Key:Any] = [.font:NSFont.systemFont(ofSize:12,weight:.medium),.foregroundColor:NSColor.black]
         (title as NSString).draw(in:CGRect(x:bounds.minX+24,y:bounds.maxY-32,width:bounds.width-48,height:20),withAttributes:attributes)
-        let caption = "SongLab · такты \(page.first_bar)–\(page.last_bar) · автоматический черновик · 4/4"
+        let caption = uiText("SongLab · bars \(page.first_bar)–\(page.last_bar) · automatic draft · 4/4", "SongLab · такты \(page.first_bar)–\(page.last_bar) · автоматический черновик · 4/4")
         (caption as NSString).draw(in:CGRect(x:bounds.minX+24,y:bounds.minY+12,width:bounds.width-48,height:15),
                                  withAttributes:[.font:NSFont.systemFont(ofSize:8),.foregroundColor:NSColor.darkGray])
         guard let image = NSImage(contentsOfFile:page.path) else { return }
