@@ -20,8 +20,10 @@ def project(duration=20, stems=None):
 
 
 def save(p, stem, notes):
+    from songlab.neural_notes import ENGINE, GUITAR_ENGINE
     notation.save(p["id"], stem, {"stem": stem, "notes": notes, "tuning": notation.default_tuning(stem),
-                                "capo": 0, "max_fret": 24, "start": 0, "end": p["duration"]})
+                                "capo": 0, "max_fret": 24, "start": 0, "end": p["duration"],
+                                "model": GUITAR_ENGINE if stem == 'guitar' else 'Dettato 2.0.1 · drums' if stem == 'drums' else ENGINE})
 
 
 def event(pitch=64, start=0, end=1, id="0"):
@@ -97,14 +99,16 @@ def test_batch_all_six_whole_song_and_existing_edits_preserved(monkeypatch):
     assert len(result["engraving"]["parts"]) == 6 and result["score"] is None
 
 
-def test_batch_expands_old_fragments_to_full_duration(monkeypatch):
+@pytest.mark.parametrize('reason',['fragment','engine'])
+def test_batch_recomputes_incomplete_or_outdated_recognition(monkeypatch,reason):
     p = project(20, ["guitar"])
     (storage.project_dir(p["id"]) / "guitar.wav").touch()
     save(p, "guitar", [event()])
     data = json.loads(notation.transcription_path(p["id"], "guitar").read_text())
-    data.update(start=2, end=4); notation.save(p["id"], "guitar", data)
+    data.update({'start':2,'end':4} if reason == 'fragment' else {'model':'outdated engine'})
+    notation.save(p["id"], "guitar", data)
     _, parts = engraving.documents(p["id"])
-    assert not parts[0]["full"]
+    assert parts[0]["full"] == (reason != 'fragment')
     calls = []
     def fake(job, pid, options):
         calls.append(options); save(p, "guitar", [event(start=18, end=19)])
@@ -169,7 +173,7 @@ def test_real_whole_song_inference_keeps_old_chunk_boundaries():
         signal[:220] *= np.linspace(0, 1, 220); signal[-220:] *= np.linspace(1, 0, 220)
         a = int(start*sr); y[a:a+len(signal)] += signal
     sf.write(storage.project_dir(p["id"]) / "guitar.wav", y, sr)
-    data = notation.transcribe(Job("full"), p["id"], {"stem":"guitar", "engine":"basic-pitch"})
+    data = notation.transcribe(Job("full"), p["id"], {"stem":"guitar"})
     for start, pitch in [(1, 64), (22.7, 67), (24.5, 69), (28, 71)]:
         assert any(n["pitch"] == pitch and abs(n["start"]-start) < .25 for n in data["notes"]), (start, data["notes"])
     assert all(40 <= n["pitch"] <= 88 for n in data["notes"])

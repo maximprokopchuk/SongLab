@@ -3,7 +3,7 @@ set -euo pipefail
 TASK_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="${SONGLAB_BUILD_DIR:-$TASK_ROOT/Build}"
 DIST_DIR="${SONGLAB_DIST_DIR:-$TASK_ROOT/Installers}"
-VERSION="0.1.0-beta.4"
+VERSION="0.1.0-beta.5"
 mkdir -p "$BUILD_DIR" "$DIST_DIR"
 if [ "$(uname -m)" != "arm64" ]; then
   echo "This release targets Apple Silicon. Build it on an arm64 Mac." >&2
@@ -23,7 +23,6 @@ if [ -z "${SONGLAB_VENV:-}" ]; then
   SONGLAB_VENV="$BUILD_DIR/venv"
   uv venv --python "$SONGLAB_PYTHON_BASE/bin/python3.11" "$SONGLAB_VENV"
   uv pip install --python "$SONGLAB_VENV/bin/python" -r "$TASK_ROOT/requirements-lock.txt"
-  uv pip install --python "$SONGLAB_VENV/bin/python" --no-deps basic-pitch==0.4.0
 fi
 APP="$BUILD_DIR/SongLab.app"
 RESOURCES="$APP/Contents/Resources"
@@ -34,7 +33,7 @@ chmod -R u+w "$RESOURCES/python"
 ditto --noextattr --norsrc "$SONGLAB_VENV/lib/python3.11/site-packages" "$RESOURCES/python/lib/python3.11/site-packages"
 ditto --noextattr --norsrc "$TASK_ROOT/songlab" "$RESOURCES/engine/songlab"
 ditto --noextattr --norsrc "$TASK_ROOT/Licences" "$RESOURCES/Licences"
-for pattern in fastapi fastapi-\*.dist-info starlette starlette-\*.dist-info uvicorn uvicorn-\*.dist-info python_multipart python_multipart-\*.dist-info multipart; do
+for pattern in fastapi fastapi-\*.dist-info starlette starlette-\*.dist-info uvicorn uvicorn-\*.dist-info python_multipart python_multipart-\*.dist-info multipart pytest pytest-\*.dist-info _pytest iniconfig iniconfig-\*.dist-info pluggy pluggy-\*.dist-info pygments pygments-\*.dist-info; do
   for directory in "$RESOURCES/python/lib/python3.11/site-packages"/$pattern; do
     if [ -e "$directory" ]; then rm -rf "$directory"; fi
   done
@@ -56,7 +55,7 @@ fi
 "$SONGLAB_VENV/bin/python" "$TASK_ROOT/Tools/fetch-note-models.py" "$RESOURCES/models"
 PYTHONHOME="$RESOURCES/python" PYTHONPATH="$RESOURCES/engine" \
   SONGLAB_DATA="$BUILD_DIR/verification-data" SONGLAB_MODELS="$RESOURCES/models" \
-  "$RESOURCES/python/bin/python3.11" -c 'import torch, onnxruntime, verovio, resvg_py; from songlab.worker import execute; from songlab.audio import separator; from songlab.notation import model; from songlab.neural_notes import pitched_models, drum_model; separator(); model(); pitched_models(); drum_model(); print("Embedded runtime verified")'
+  "$RESOURCES/python/bin/python3.11" -c 'import importlib.util; assert importlib.util.find_spec("basic_pitch") is None, "Build from a clean environment: Basic Pitch must not ship"; assert importlib.util.find_spec("onnxruntime") is None; import torch, verovio, resvg_py; from songlab.worker import execute; from songlab.audio import separator; from songlab.neural_notes import pitched_models, drum_model; separator(); pitched_models(); drum_model(); print("Embedded runtime verified")'
 # All code is signed ad hoc for local execution. Developer ID/notarization are optional below.
 codesign --force --deep --sign "${SONGLAB_SIGN_IDENTITY:--}" "$APP"
 codesign --verify --deep --strict "$APP"

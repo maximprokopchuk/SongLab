@@ -1,0 +1,464 @@
+{
+  "beta4": {
+    "reference_sha256": "da791f23330440e04d3c0fff9bcdb2973117fff6e53ffd32a4556734c8403c1c",
+    "prediction_sha256": "109ad264ee1c0744cbeb6c8f22dc9345126ec2ae83e9d33981f66fb7830a224a",
+    "parts": {
+      "P2": "Терентьев",
+      "P3": "Холстинин"
+    },
+    "alignment": {
+      "method": "Global affine fit of score guitar attacks to independent 10 ms guitar spectral flux, then smooth local correction bounded by 75 ms; model predictions never used",
+      "affine_scale": 1.0144874546568343,
+      "affine_offset": 5.198064582520537,
+      "score_seconds": 275.036496350365,
+      "timing_correction": {
+        "median": 6.938893903907228e-17,
+        "min": -0.03499999999999996,
+        "max": 0.040000000000000105
+      }
+    },
+    "onset_50ms": {
+      "precision": 0.4378986866791745,
+      "recall": 0.8413842826243692,
+      "f1": 0.5760118460019743,
+      "matched": 1167,
+      "extra": 1498,
+      "missing": 220,
+      "reference_notes": 1387,
+      "estimated_notes": 2665
+    },
+    "onset_100ms": {
+      "precision": 0.44878048780487806,
+      "recall": 0.8622927180966113,
+      "f1": 0.5903257650542941,
+      "matched": 1196,
+      "extra": 1469,
+      "missing": 191,
+      "reference_notes": 1387,
+      "estimated_notes": 2665
+    },
+    "offset_100ms": {
+      "precision": 0.4086303939962477,
+      "recall": 0.7851478010093728,
+      "f1": 0.5375123395853899,
+      "matched": 1089,
+      "extra": 1576,
+      "missing": 298,
+      "reference_notes": 1387,
+      "estimated_notes": 2665
+    },
+    "windows": [
+      {
+        "start": 0,
+        "end": 20,
+        "precision": 0.5280898876404494,
+        "recall": 0.8867924528301887,
+        "f1": 0.6619718309859155,
+        "matched": 47,
+        "extra": 42,
+        "missing": 6,
+        "reference_notes": 53,
+        "estimated_notes": 89
+      },
+      {
+        "start": 20,
+        "end": 40,
+        "precision": 0.4236111111111111,
+        "recall": 0.953125,
+        "f1": 0.5865384615384616,
+        "matched": 61,
+        "extra": 83,
+        "missing": 3,
+        "reference_notes": 64,
+        "estimated_notes": 144
+      },
+      {
+        "start": 40,
+        "end": 60,
+        "precision": 0.3333333333333333,
+        "recall": 0.7586206896551724,
+        "f1": 0.4631578947368421,
+        "matched": 22,
+        "extra": 44,
+        "missing": 7,
+        "reference_notes": 29,
+        "estimated_notes": 66
+      },
+      {
+        "start": 60,
+        "end": 80,
+        "precision": 0.46808510638297873,
+        "recall": 0.8148148148148148,
+        "f1": 0.5945945945945946,
+        "matched": 66,
+        "extra": 75,
+        "missing": 15,
+        "reference_notes": 81,
+        "estimated_notes": 141
+      },
+      {
+        "start": 80,
+        "end": 100,
+        "precision": 0.4603174603174603,
+        "recall": 0.87,
+        "f1": 0.6020761245674741,
+        "matched": 87,
+        "extra": 102,
+        "missing": 13,
+        "reference_notes": 100,
+        "estimated_notes": 189
+      },
+      {
+        "start": 100,
+        "end": 120,
+        "precision": 0.330188679245283,
+        "recall": 0.7291666666666666,
+        "f1": 0.45454545454545453,
+        "matched": 35,
+        "extra": 71,
+        "missing": 13,
+        "reference_notes": 48,
+        "estimated_notes": 106
+      },
+      {
+        "start": 120,
+        "end": 140,
+        "precision": 0.40217391304347827,
+        "recall": 0.6851851851851852,
+        "f1": 0.5068493150684932,
+        "matched": 74,
+        "extra": 110,
+        "missing": 34,
+        "reference_notes": 108,
+        "estimated_notes": 184
+      },
+      {
+        "start": 140,
+        "end": 160,
+        "precision": 0.39316239316239315,
+        "recall": 0.9019607843137255,
+        "f1": 0.5476190476190477,
+        "matched": 92,
+        "extra": 142,
+        "missing": 10,
+        "reference_notes": 102,
+        "estimated_notes": 234
+      },
+      {
+        "start": 160,
+        "end": 180,
+        "precision": 0.5036496350364964,
+        "recall": 0.92,
+        "f1": 0.6509433962264151,
+        "matched": 69,
+        "extra": 68,
+        "missing": 6,
+        "reference_notes": 75,
+        "estimated_notes": 137
+      },
+      {
+        "start": 180,
+        "end": 200,
+        "precision": 0.6156716417910447,
+        "recall": 0.8870967741935484,
+        "f1": 0.7268722466960352,
+        "matched": 165,
+        "extra": 103,
+        "missing": 21,
+        "reference_notes": 186,
+        "estimated_notes": 268
+      },
+      {
+        "start": 200,
+        "end": 220,
+        "precision": 0.630188679245283,
+        "recall": 0.8882978723404256,
+        "f1": 0.7373068432671082,
+        "matched": 167,
+        "extra": 98,
+        "missing": 21,
+        "reference_notes": 188,
+        "estimated_notes": 265
+      },
+      {
+        "start": 220,
+        "end": 240,
+        "precision": 0.43956043956043955,
+        "recall": 0.9022556390977443,
+        "f1": 0.5911330049261084,
+        "matched": 120,
+        "extra": 153,
+        "missing": 13,
+        "reference_notes": 133,
+        "estimated_notes": 273
+      },
+      {
+        "start": 240,
+        "end": 260,
+        "precision": 0.32196969696969696,
+        "recall": 0.85,
+        "f1": 0.46703296703296704,
+        "matched": 85,
+        "extra": 179,
+        "missing": 15,
+        "reference_notes": 100,
+        "estimated_notes": 264
+      },
+      {
+        "start": 260,
+        "end": 280,
+        "precision": 0.3467153284671533,
+        "recall": 0.8715596330275229,
+        "f1": 0.4960835509138381,
+        "matched": 95,
+        "extra": 179,
+        "missing": 14,
+        "reference_notes": 109,
+        "estimated_notes": 274
+      },
+      {
+        "start": 280,
+        "end": 283.3945,
+        "precision": 0.3548387096774194,
+        "recall": 1.0,
+        "f1": 0.5238095238095238,
+        "matched": 11,
+        "extra": 20,
+        "missing": 0,
+        "reference_notes": 11,
+        "estimated_notes": 31
+      }
+    ]
+  },
+  "beta5": {
+    "reference_sha256": "da791f23330440e04d3c0fff9bcdb2973117fff6e53ffd32a4556734c8403c1c",
+    "prediction_sha256": "7941bd5f5bc9fec360c03b301ea5f325fb3a300946829266fc42df26c6c13227",
+    "parts": {
+      "P2": "Терентьев",
+      "P3": "Холстинин"
+    },
+    "alignment": {
+      "method": "Global affine fit of score guitar attacks to independent 10 ms guitar spectral flux, then smooth local correction bounded by 75 ms; model predictions never used",
+      "affine_scale": 1.0144874546568343,
+      "affine_offset": 5.198064582520537,
+      "score_seconds": 275.036496350365,
+      "timing_correction": {
+        "median": 6.938893903907228e-17,
+        "min": -0.03499999999999996,
+        "max": 0.040000000000000105
+      }
+    },
+    "onset_50ms": {
+      "precision": 0.6278260869565218,
+      "recall": 0.7808219178082192,
+      "f1": 0.6960154241645244,
+      "matched": 1083,
+      "extra": 642,
+      "missing": 304,
+      "reference_notes": 1387,
+      "estimated_notes": 1725
+    },
+    "onset_100ms": {
+      "precision": 0.638840579710145,
+      "recall": 0.7945205479452054,
+      "f1": 0.7082262210796915,
+      "matched": 1102,
+      "extra": 623,
+      "missing": 285,
+      "reference_notes": 1387,
+      "estimated_notes": 1725
+    },
+    "offset_100ms": {
+      "precision": 0.5837681159420289,
+      "recall": 0.726027397260274,
+      "f1": 0.647172236503856,
+      "matched": 1007,
+      "extra": 718,
+      "missing": 380,
+      "reference_notes": 1387,
+      "estimated_notes": 1725
+    },
+    "windows": [
+      {
+        "start": 0,
+        "end": 20,
+        "precision": 0.6716417910447762,
+        "recall": 0.8490566037735849,
+        "f1": 0.75,
+        "matched": 45,
+        "extra": 22,
+        "missing": 8,
+        "reference_notes": 53,
+        "estimated_notes": 67
+      },
+      {
+        "start": 20,
+        "end": 40,
+        "precision": 0.5842696629213483,
+        "recall": 0.8125,
+        "f1": 0.6797385620915033,
+        "matched": 52,
+        "extra": 37,
+        "missing": 12,
+        "reference_notes": 64,
+        "estimated_notes": 89
+      },
+      {
+        "start": 40,
+        "end": 60,
+        "precision": 0.5405405405405406,
+        "recall": 0.6896551724137931,
+        "f1": 0.6060606060606061,
+        "matched": 20,
+        "extra": 17,
+        "missing": 9,
+        "reference_notes": 29,
+        "estimated_notes": 37
+      },
+      {
+        "start": 60,
+        "end": 80,
+        "precision": 0.6428571428571429,
+        "recall": 0.7777777777777778,
+        "f1": 0.7039106145251397,
+        "matched": 63,
+        "extra": 35,
+        "missing": 18,
+        "reference_notes": 81,
+        "estimated_notes": 98
+      },
+      {
+        "start": 80,
+        "end": 100,
+        "precision": 0.5968992248062015,
+        "recall": 0.77,
+        "f1": 0.6724890829694323,
+        "matched": 77,
+        "extra": 52,
+        "missing": 23,
+        "reference_notes": 100,
+        "estimated_notes": 129
+      },
+      {
+        "start": 100,
+        "end": 120,
+        "precision": 0.6181818181818182,
+        "recall": 0.7083333333333334,
+        "f1": 0.6601941747572816,
+        "matched": 34,
+        "extra": 21,
+        "missing": 14,
+        "reference_notes": 48,
+        "estimated_notes": 55
+      },
+      {
+        "start": 120,
+        "end": 140,
+        "precision": 0.5714285714285714,
+        "recall": 0.6296296296296297,
+        "f1": 0.5991189427312775,
+        "matched": 68,
+        "extra": 51,
+        "missing": 40,
+        "reference_notes": 108,
+        "estimated_notes": 119
+      },
+      {
+        "start": 140,
+        "end": 160,
+        "precision": 0.5882352941176471,
+        "recall": 0.7843137254901961,
+        "f1": 0.6722689075630253,
+        "matched": 80,
+        "extra": 56,
+        "missing": 22,
+        "reference_notes": 102,
+        "estimated_notes": 136
+      },
+      {
+        "start": 160,
+        "end": 180,
+        "precision": 0.65,
+        "recall": 0.8666666666666667,
+        "f1": 0.7428571428571429,
+        "matched": 65,
+        "extra": 35,
+        "missing": 10,
+        "reference_notes": 75,
+        "estimated_notes": 100
+      },
+      {
+        "start": 180,
+        "end": 200,
+        "precision": 0.8342245989304813,
+        "recall": 0.8387096774193549,
+        "f1": 0.8364611260053619,
+        "matched": 156,
+        "extra": 31,
+        "missing": 30,
+        "reference_notes": 186,
+        "estimated_notes": 187
+      },
+      {
+        "start": 200,
+        "end": 220,
+        "precision": 0.8186528497409327,
+        "recall": 0.8404255319148937,
+        "f1": 0.8293963254593176,
+        "matched": 158,
+        "extra": 35,
+        "missing": 30,
+        "reference_notes": 188,
+        "estimated_notes": 193
+      },
+      {
+        "start": 220,
+        "end": 240,
+        "precision": 0.7449664429530202,
+        "recall": 0.8345864661654135,
+        "f1": 0.7872340425531915,
+        "matched": 111,
+        "extra": 38,
+        "missing": 22,
+        "reference_notes": 133,
+        "estimated_notes": 149
+      },
+      {
+        "start": 240,
+        "end": 260,
+        "precision": 0.4277456647398844,
+        "recall": 0.74,
+        "f1": 0.5421245421245421,
+        "matched": 74,
+        "extra": 99,
+        "missing": 26,
+        "reference_notes": 100,
+        "estimated_notes": 173
+      },
+      {
+        "start": 260,
+        "end": 280,
+        "precision": 0.5,
+        "recall": 0.7981651376146789,
+        "f1": 0.6148409893992933,
+        "matched": 87,
+        "extra": 87,
+        "missing": 22,
+        "reference_notes": 109,
+        "estimated_notes": 174
+      },
+      {
+        "start": 280,
+        "end": 283.4019,
+        "precision": 0.5263157894736842,
+        "recall": 0.9090909090909091,
+        "f1": 0.6666666666666666,
+        "matched": 10,
+        "extra": 9,
+        "missing": 1,
+        "reference_notes": 11,
+        "estimated_notes": 19
+      }
+    ]
+  }
+}

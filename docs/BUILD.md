@@ -10,20 +10,20 @@
 uv python install 3.11
 uv venv --python 3.11 Build/venv
 uv pip install --python Build/venv/bin/python -r requirements-lock.txt
-uv pip install --python Build/venv/bin/python --no-deps basic-pitch==0.4.0
 ```
 
-Basic Pitch устанавливается без автоматических зависимостей: runtime ONNX, librosa и необходимые пакеты уже перечислены в lock-файле. TensorFlow и CoreML не нужны. `setuptools==80.9.0` закреплён для совместимости resampy с `pkg_resources`.
+Для сборки используй чистое окружение из lock-файла. Basic Pitch, его ONNX-вес и ONNX Runtime удалены. Распознавание выполняет Dettato с локальными safetensors-весами.
 
 ## Python-тесты
 
 ```bash
 uv pip install --python Build/venv/bin/python pytest
 PYTHONPATH=. Build/venv/bin/python -m pytest tests -q
-SONGLAB_AI_TESTS=1 PYTHONPATH=. Build/venv/bin/python -m pytest tests -q
+Build/venv/bin/python Tools/fetch-note-models.py Build/ai-models
+SONGLAB_MODELS="$PWD/Build/ai-models" SONGLAB_AI_TESTS=1 PYTHONPATH=. Build/venv/bin/python -m pytest tests -q
 ```
 
-Вторая команда включает настоящий Demucs и Basic Pitch и при первом запуске скачает вес Demucs. Проверяются спектр и длительность после изменения высоты/скорости, mute/громкость/обрезка при экспорте, MP3, аппликатуры, капо, MIDI, MusicXML, всю длину партитуры, паузы/аккорды/лиги, пакетное распознавание шести партий, PNG-листы и протокол закрытого вычислительного процесса.
+Вторая команда включает настоящие Demucs и Dettato и при первом запуске скачает вес Demucs. Проверяются спектр и длительность после изменения высоты/скорости, mute/громкость/обрезка при экспорте, MP3, аппликатуры, капо, MIDI, MusicXML, всю длину партитуры, паузы/аккорды/лиги, пакетное распознавание шести партий, PNG-листы и протокол закрытого вычислительного процесса.
 
 ## Проверки нативного звука
 
@@ -43,7 +43,7 @@ Tools/build-macos.sh
 
 Headless проверка PDF: `swiftc -O -framework Cocoa -framework SwiftUI native/Models.swift native/ScorePDF.swift tests/NativeScoreTests.swift -o Build/NativeScoreTests && Build/NativeScoreTests`.
 
-Результат: `Build/SongLab.app`, `Installers/SongLab-0.1.0-beta.4-macOS-arm64.pkg` и `SHA256SUMS.txt`. Скрипт компилирует SwiftUI/AppKit приложение, включает автономный CPython 3.11, зависимости, FFmpeg, Basic Pitch ONNX, три фиксированных веса Dettato и официальный вес Demucs. Проверяет встроенный runtime и модели, подписывает приложение ad hoc и собирает пакет для `/Applications`.
+Результат: `Build/SongLab.app`, `Installers/SongLab-0.1.0-beta.5-macOS-arm64.pkg` и `SHA256SUMS.txt`. Скрипт компилирует SwiftUI/AppKit приложение, включает автономный CPython 3.11, зависимости, FFmpeg, три фиксированных веса Dettato и официальный вес Demucs. Проверяет встроенный runtime и модели, подписывает приложение ad hoc и собирает пакет для `/Applications`.
 
 Пакет проверяет архитектуру arm64 и macOS 14+. `BundleIsRelocatable=false` фиксирует установку в `/Applications/SongLab.app`. Приложение на машине сборки не устанавливается и не запускается. Команда `Tools/package-macos.sh path/to/SongLab.app` позволяет упаковать уже собранное приложение.
 

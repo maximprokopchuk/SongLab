@@ -87,7 +87,7 @@ def test_notation_exports_preserve_pitch_and_times():
 
 
 @pytest.mark.skipif(os.environ.get("SONGLAB_AI_TESTS") != "1", reason="Set SONGLAB_AI_TESTS=1 for real-model integration")
-def test_real_demucs_and_basic_pitch():
+def test_real_demucs_and_dettato():
     import pretty_midi
     p, directory = fixture_project()
     # A short real inference verifies packaged models and all six output channels.
@@ -97,5 +97,5 @@ def test_real_demucs_and_basic_pitch():
     original = sf.read(directory / "original.wav")[0]
     assert np.max(np.abs(sum(stems)-original)) < 1e-5
     assert all(np.isfinite(stem).all() for stem in stems)
-    result = notation.transcribe(Job("transcribe"), p["id"], {"stem": "original", "end": 2, "engine":"basic-pitch"})
+    result = notation.transcribe(Job("transcribe"), p["id"], {"stem": "original", "end": 2})
     assert any(note["pitch"] == 69 for note in result["notes"])

@@ -30,10 +30,10 @@ struct NativeScorePanel: View {
                                 Text("Такт").font(.caption).foregroundStyle(.secondary)
                                 TextField("Такт",value:$requestedBar,format:.number).frame(width:42).textFieldStyle(.roundedBorder).onSubmit { jump(document) }
                                 Button("Перейти") { jump(document) }.controlSize(.small)
-                                if document.parts.contains(where: { $0.ready && !($0.model ?? "").hasPrefix("Dettato") }) {
-                                    Button("Распознать новой моделью…") { model.transcribeAll(replace:true) }.controlSize(.small).disabled(model.busy)
-                                } else if document.parts.contains(where: { !$0.ready || !$0.full }) {
+                                if document.parts.contains(where: { !$0.ready || !$0.full }) {
                                     Button("Получить все партии") { model.transcribeAll() }.controlSize(.small).disabled(model.busy)
+                                } else {
+                                    Button("Распознать всё заново…") { model.transcribeAll(replace:true) }.controlSize(.small).disabled(model.busy)
                                 }
                                 Spacer()
                                 Text("\(max(1,Int(ceil(document.project.duration*(document.project.analysis.bpm ?? 120)/240)))) тактов · \(clockText(document.project.duration))").font(.caption).foregroundStyle(.secondary)
@@ -109,7 +109,7 @@ struct NativeScorePanel: View {
                         HStack(spacing:7) { Image(systemName:stemIcons[part.stem] ?? "music.note").frame(width:16); Text(stemNames[part.stem] ?? part.stem).fontWeight(.medium); Spacer() }
                     }.buttonStyle(.plain).foregroundStyle(model.scoreStem == part.stem ? accent:Color.primary)
                     HStack(spacing:7) {
-                        Text(part.ready ? "\(part.notes.count) нот\(part.full ? "":" · A–B")\((part.model ?? "").hasPrefix("Dettato") ? "":" · стар.")":"Не распознано").font(.caption2).foregroundStyle(.secondary)
+                        Text(part.ready ? "\(part.notes.count) нот\(part.full ? "":" · A–B")":"Не распознано").font(.caption2).foregroundStyle(.secondary)
                         Spacer()
                         Button("M") { model.mute(part.stem) }.foregroundStyle(model.project?.settings.muted.contains(part.stem) == true ? accent:Color.secondary)
                         Button("S") { model.soloStem(part.stem) }.foregroundStyle(model.solo.contains(part.stem) ? accent:Color.secondary)

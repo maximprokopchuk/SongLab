@@ -1,4 +1,4 @@
-"""Compare local engines against annotated WAV files; never uploads recordings.
+"""Evaluate local transcription against annotated WAV files; never uploads recordings.
 
 PYTHONPATH=. python Tools/benchmark-transcription.py DATA_DIRECTORY report.json
 Each NAME.json has GuitarSet-style notes: onset_s, offset_s, midi; NAME.wav/.audio
@@ -53,8 +53,8 @@ with tempfile.TemporaryDirectory(prefix="SongLab-benchmark-") as temporary:
             storage.save(item)
             sf.write(storage.project_dir(item["id"]) / "guitar.wav", y, sr, subtype="FLOAT")
             result = {"case": metadata.stem + "-" + variant}
-            for engine in ("basic-pitch", "dettato"):
-                score = notation.transcribe(Job("benchmark"), item["id"], {"stem": "guitar", "engine": engine})
+            for engine in ("dettato",):
+                score = notation.transcribe(Job("benchmark"), item["id"], {"stem": "guitar"})
                 result[engine] = measure(info["notes"], score["notes"])
             results.append(result)
             print(json.dumps(result), flush=True)

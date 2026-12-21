@@ -21,6 +21,25 @@ def test_same_event_dual_heads_merge_but_reattacks_and_chords_remain():
     assert source[0]["end"]==.4
 
 
+def test_stereo_consensus_rejects_solo_hallucinations_and_preserves_reattacks():
+    mono=[note(0,.09),note(.1,.2),note(.5,.8,71)]
+    left=[note(.01,.1),note(.11,.21),note(.7,.9,67)]
+    right=[note(.02,.11),note(.12,.22),note(.71,.91,67)]
+    result=neural_notes.consensus([mono,left,right])
+    assert [n['pitch'] for n in result] == [64,64,67]
+    assert result[0]['start'] == .01 and result[1]['start'] == .11
+    assert len(neural_notes.consensus([mono])) == 0
+
+
+def test_stereo_inference_handles_phase_cancellation(monkeypatch):
+    signal=np.column_stack([np.ones(100),-np.ones(100)])
+    def fake(job,samples,sr,low,high,sensitivity):
+        return [] if np.max(np.abs(samples)) == 0 else [note(.01,.5)]
+    monkeypatch.setattr(neural_notes,'pitched',fake)
+    result=neural_notes.guitar(Job('phase'),signal,100,40,88)
+    assert len(result)==1 and result[0]['pitch']==64
+
+
 def test_neural_transcription_saves_base_pitch_range_and_bounds(monkeypatch):
     p=storage.create("Neural transcription test");p["duration"]=2;storage.save(p)
     t=np.arange(44100*2)/44100

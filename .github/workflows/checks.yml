@@ -21,7 +21,7 @@ jobs:
         run: >-
           uv pip install --python .venv/bin/python
           numpy==1.26.4 setuptools==80.9.0 librosa==0.11.0
-          soundfile==0.14.0 pretty-midi==0.2.11.post0 music21==9.9.2
+          soundfile==0.14.0 pretty-midi==0.2.11.post0 music21==9.9.2 mir-eval==0.8.2
           imageio-ffmpeg==0.8.2 pytest==9.2.0
           verovio==6.4.1 resvg-py==0.5.0
       - name: Python functional checks

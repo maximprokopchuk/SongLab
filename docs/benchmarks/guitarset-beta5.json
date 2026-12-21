@@ -1,0 +1,200 @@
+[
+  {
+    "case": "00_BN1-129-Eb_comp-clean",
+    "dettato": {
+      "onset_f1": 0.889763779527559,
+      "offset_f1": 0.6850393700787402,
+      "precision": 0.9338842975206612,
+      "recall": 0.849624060150376,
+      "notes": 121,
+      "reference_notes": 133
+    }
+  },
+  {
+    "case": "00_BN1-129-Eb_comp-overdrive",
+    "dettato": {
+      "onset_f1": 0.8606557377049181,
+      "offset_f1": 0.6311475409836066,
+      "precision": 0.9459459459459459,
+      "recall": 0.7894736842105263,
+      "notes": 111,
+      "reference_notes": 133
+    }
+  },
+  {
+    "case": "00_BN1-129-Eb_solo-clean",
+    "dettato": {
+      "onset_f1": 0.8656716417910447,
+      "offset_f1": 0.791044776119403,
+      "precision": 0.9206349206349206,
+      "recall": 0.8169014084507042,
+      "notes": 63,
+      "reference_notes": 71
+    }
+  },
+  {
+    "case": "00_BN1-129-Eb_solo-overdrive",
+    "dettato": {
+      "onset_f1": 0.8225806451612904,
+      "offset_f1": 0.7419354838709677,
+      "precision": 0.9622641509433962,
+      "recall": 0.7183098591549296,
+      "notes": 53,
+      "reference_notes": 71
+    }
+  },
+  {
+    "case": "00_BN1-147-Gb_comp-clean",
+    "dettato": {
+      "onset_f1": 0.8754448398576512,
+      "offset_f1": 0.5765124555160143,
+      "precision": 0.9461538461538461,
+      "recall": 0.8145695364238411,
+      "notes": 130,
+      "reference_notes": 151
+    }
+  },
+  {
+    "case": "00_BN1-147-Gb_comp-overdrive",
+    "dettato": {
+      "onset_f1": 0.8339483394833949,
+      "offset_f1": 0.5461254612546125,
+      "precision": 0.9416666666666667,
+      "recall": 0.7483443708609272,
+      "notes": 120,
+      "reference_notes": 151
+    }
+  },
+  {
+    "case": "00_BN1-147-Gb_solo-clean",
+    "dettato": {
+      "onset_f1": 0.9479768786127167,
+      "offset_f1": 0.8208092485549132,
+      "precision": 0.9761904761904762,
+      "recall": 0.9213483146067416,
+      "notes": 84,
+      "reference_notes": 89
+    }
+  },
+  {
+    "case": "00_BN1-147-Gb_solo-overdrive",
+    "dettato": {
+      "onset_f1": 0.9479768786127167,
+      "offset_f1": 0.8092485549132948,
+      "precision": 0.9761904761904762,
+      "recall": 0.9213483146067416,
+      "notes": 84,
+      "reference_notes": 89
+    }
+  },
+  {
+    "case": "01_Funk3-112-C#_comp-clean",
+    "dettato": {
+      "onset_f1": 0.9053177691309988,
+      "offset_f1": 0.5836575875486382,
+      "precision": 0.8681592039800995,
+      "recall": 0.94579945799458,
+      "notes": 402,
+      "reference_notes": 369
+    }
+  },
+  {
+    "case": "01_Funk3-112-C#_comp-overdrive",
+    "dettato": {
+      "onset_f1": 0.8970976253298154,
+      "offset_f1": 0.5435356200527705,
+      "precision": 0.8740359897172236,
+      "recall": 0.9214092140921409,
+      "notes": 389,
+      "reference_notes": 369
+    }
+  },
+  {
+    "case": "01_Rock2-142-D_comp-clean",
+    "dettato": {
+      "onset_f1": 0.8453947368421052,
+      "offset_f1": 0.7697368421052632,
+      "precision": 0.8210862619808307,
+      "recall": 0.8711864406779661,
+      "notes": 313,
+      "reference_notes": 295
+    }
+  },
+  {
+    "case": "01_Rock2-142-D_comp-overdrive",
+    "dettato": {
+      "onset_f1": 0.8347245409015025,
+      "offset_f1": 0.7479131886477461,
+      "precision": 0.8223684210526315,
+      "recall": 0.847457627118644,
+      "notes": 304,
+      "reference_notes": 295
+    }
+  },
+  {
+    "case": "02_Rock2-142-D_comp-clean",
+    "dettato": {
+      "onset_f1": 0.7672413793103448,
+      "offset_f1": 0.603448275862069,
+      "precision": 0.7672413793103449,
+      "recall": 0.7672413793103449,
+      "notes": 232,
+      "reference_notes": 232
+    }
+  },
+  {
+    "case": "02_Rock2-142-D_comp-overdrive",
+    "dettato": {
+      "onset_f1": 0.7064439140811457,
+      "offset_f1": 0.5202863961813843,
+      "precision": 0.7914438502673797,
+      "recall": 0.6379310344827587,
+      "notes": 187,
+      "reference_notes": 232
+    }
+  },
+  {
+    "case": "04_BN1-129-Eb_comp-clean",
+    "dettato": {
+      "onset_f1": 0.9288389513108615,
+      "offset_f1": 0.5243445692883896,
+      "precision": 0.8857142857142857,
+      "recall": 0.9763779527559056,
+      "notes": 140,
+      "reference_notes": 127
+    }
+  },
+  {
+    "case": "04_BN1-129-Eb_comp-overdrive",
+    "dettato": {
+      "onset_f1": 0.9800796812749005,
+      "offset_f1": 0.549800796812749,
+      "precision": 0.9919354838709677,
+      "recall": 0.968503937007874,
+      "notes": 124,
+      "reference_notes": 127
+    }
+  },
+  {
+    "case": "05_Jazz2-187-F#_comp-clean",
+    "dettato": {
+      "onset_f1": 0.8771186440677966,
+      "offset_f1": 0.4788135593220339,
+      "precision": 0.92,
+      "recall": 0.8380566801619433,
+      "notes": 225,
+      "reference_notes": 247
+    }
+  },
+  {
+    "case": "05_Jazz2-187-F#_comp-overdrive",
+    "dettato": {
+      "onset_f1": 0.8235294117647058,
+      "offset_f1": 0.41830065359477125,
+      "precision": 0.8915094339622641,
+      "recall": 0.7651821862348178,
+      "notes": 212,
+      "reference_notes": 247
+    }
+  }
+]
