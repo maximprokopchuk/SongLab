@@ -15,7 +15,7 @@ final class SongLabDelegate: NSObject, NSApplicationDelegate {
             MainView(model:model).frame(minWidth:1000,minHeight:720).tint(accent).preferredColorScheme(.dark)
                 .sheet(isPresented:$showAbout) {
                     VStack(alignment:.leading,spacing:20) {
-                        HStack(spacing:14) { Image(systemName:"waveform").font(.system(size:36)).foregroundStyle(accent); VStack(alignment:.leading,spacing:4) { Text("SongLab").font(.largeTitle).fontWeight(.semibold); Text("0.2.0 Beta 1 · macOS").foregroundStyle(.secondary) } }
+                        HStack(spacing:14) { Image(systemName:"waveform").font(.system(size:36)).foregroundStyle(accent); VStack(alignment:.leading,spacing:4) { Text("SongLab").font(.largeTitle).fontWeight(.semibold); Text("0.2.0 Beta 2 · macOS").foregroundStyle(.secondary) } }
                         Text("Твоя песня. Твой микс.").font(.title3)
                         Divider()
                         Text("Нативный интерфейс SwiftUI/AppKit и звук AVAudioEngine.\nРазделение — Demucs htdemucs_6s.\nНоты и табы — импорт MusicXML / MXL.\nPDF и музыкальные символы — Verovio (LGPL-3.0).").lineSpacing(7)

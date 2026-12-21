@@ -14,6 +14,16 @@ jobs:
           enable-cache: true
       - name: Build standalone app and PKG with local models
         run: Tools/build-macos.sh
+      - name: Check packaged application and both installer languages
+        run: |
+          python3 Tools/verify-bundle.py Build/SongLab.app --data-dir "$RUNNER_TEMP/songlab-test"
+          xar -tf Installers/*.pkg > "$RUNNER_TEMP/files"
+          for lang in en ru; do
+            for page in Welcome Conclusion; do
+              grep -F "Resources/$lang.lproj/$page.html" "$RUNNER_TEMP/files"
+            done
+          done
+          (cd Installers && shasum -c SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
           name: SongLab-macOS-arm64
