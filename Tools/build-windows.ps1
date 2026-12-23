@@ -61,7 +61,7 @@ Remove-Item Env:PYTHONHOME
 $Iscc="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (!(Test-Path $Iscc)) { throw 'Inno Setup 6 must be installed on the Windows build runner' }
 & $Iscc "/DAppRoot=$App" "/DOutputDir=$DistDir" "$TaskRoot\windows\installer.iss"; Check-Native
-$Package=Join-Path $DistDir 'SongLab-0.2.0-beta.1-windows-x64-setup.exe'
+$Package=Join-Path $DistDir 'SongLab-0.2.1-beta.1-windows-x64-setup.exe'
 $Hash=(Get-FileHash $Package -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText((Join-Path $DistDir 'SHA256SUMS-windows.txt'),"$Hash  $(Split-Path $Package -Leaf)`n",[Text.UTF8Encoding]::new($false))
 Write-Output "Built $Package"

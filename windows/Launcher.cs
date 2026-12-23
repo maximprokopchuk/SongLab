@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("SongLab")]
-[assembly: System.Reflection.AssemblyVersion("0.2.0.1")]
+[assembly: System.Reflection.AssemblyVersion("0.2.1.1")]
 class Launcher {
     [STAThread] static int Main(string[] args) {
         string root=AppDomain.CurrentDomain.BaseDirectory;
