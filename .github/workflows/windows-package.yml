@@ -33,14 +33,24 @@ jobs:
         run: |
           & "$PWD\Build\windows\venv\Scripts\python.exe" Tools/verify-bundle.py Build/windows/SongLab --data-dir Build/windows/bundle-check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Verify launcher and GUI offscreen without installation
+      - name: Install, verify and uninstall in the disposable Windows runner
         shell: pwsh
         run: |
+          $installed="$PWD\Build\windows\installed-check"
+          $setup="$PWD\Installers\SongLab-0.2.1-beta.1-windows-x64-setup.exe"
+          $log="$PWD\Build\windows\installer-check.log"
+          $setupArgs=@('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"","/LOG=`"$log`"")
+          $process=Start-Process -FilePath $setup -ArgumentList $setupArgs -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installer failed: $($process.ExitCode)" }
           $env:QT_QPA_PLATFORM='offscreen'
           $env:SONGLAB_DATA="$PWD\Build\windows\gui-data"
           $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\windows\gui-check"
-          $process=Start-Process -FilePath "$PWD\Build\windows\SongLab\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "Launcher/GUI smoke failed: $($process.ExitCode)" }
+          $process=Start-Process -FilePath "$installed\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Installed launcher/GUI smoke failed: $($process.ExitCode)" }
+          $process=Start-Process -FilePath "$installed\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Uninstaller failed: $($process.ExitCode)" }
+          if (Test-Path "$installed\SongLab.exe") { throw 'Uninstall left the executable behind' }
+          if (!(Test-Path "$env:SONGLAB_DATA\projects")) { throw 'Uninstall removed the project directory' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,4 +60,5 @@ jobs:
             Installers/SHA256SUMS-windows.txt
             Build/windows/gui-check/*
             Build/windows/bundle-check/verification.log
+            Build/windows/installer-check.log
           retention-days: 14

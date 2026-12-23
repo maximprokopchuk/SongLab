@@ -53,10 +53,10 @@ def main():
                 start=round((note['score_start']+.1)*44100);n=round((note['score_end']-note['score_start'])*44100)
                 t=np.arange(n)/44100;envelope=np.minimum(1,t/.01)*np.minimum(1,(n/44100-t)/.03)
                 signal[start:start+n]+=(.06*np.sin(2*np.pi*440*2**((note['pitch']-69)/12)*t)*envelope).astype('float32')
-        wave=output/'fixture.wav';sf.write(wave,np.repeat(signal[:,None],2,axis=1),44100)
+        wave=output/'тестовая-песня.wav';sf.write(wave,np.repeat(signal[:,None],2,axis=1),44100)
         window.task('import',dict(path=str(wave),separate=False))
         until(lambda:not window.busy and window.project is not None or errors);assert not errors,errors
-        xml=output/'fixture.musicxml';xml.write_text(fixture_xml(),encoding='utf-8');window.import_score(xml)
+        xml=output/'учебная-партитура.musicxml';xml.write_text(fixture_xml(),encoding='utf-8');window.import_score(xml)
         until(lambda:not window.busy and window.document is not None or errors);assert not errors,errors
         assert len(window.document['parts'])==3 and len(window.document['bars'])==8
         original_pitch=window.document['parts'][0]['notes'][0]['pitch']

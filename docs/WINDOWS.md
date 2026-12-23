@@ -43,4 +43,4 @@ Build/windows/venv/Scripts/python.exe Tools/verify-bundle.py Build/windows/SongL
 
 UI — Qt Widgets, звук — PortAudio/sounddevice и SoundTouch. Веб-движка нет. Общий Python-worker и MusicXML-код используются и на Mac. Microsoft Visual C++ runtime DLL включены; извещение и лицензии всех компонентов находятся в папке `Licences` установки. Исходники SoundTouch включены для возможности пересборки/замены LGPL-библиотеки.
 
-[Windows CI](../.github/workflows/windows-package.yml) проверяет настоящий потоковый DSP без аудиоустройства, импорт/синхронизацию, встроенный worker с Demucs и реальный EXE-запускатель с Qt-интерфейсом offscreen. Скриншот и отчёт входят в артефакт проверки. Вывод на физические колонки в CI не проверяется.
+[Windows CI](../.github/workflows/windows-package.yml) проверяет настоящий потоковый DSP без аудиоустройства, импорт/синхронизацию, встроенный worker с Demucs и реальный настоящую установку/удаление на одноразовой Windows-машине и EXE-запускатель с Qt-интерфейсом offscreen. Скриншот и отчёт входят в артефакт проверки. Вывод на физические колонки в CI не проверяется.
