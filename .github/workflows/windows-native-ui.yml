@@ -1,0 +1,51 @@
+name: Verify native Windows rendering
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows installer build
+        required: true
+        default: '51337429208'
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-ui:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: SongLab-Windows-x64
+          path: Verified
+      - name: Install and verify actual Windows fonts and widget rendering
+        shell: pwsh
+        run: |
+          $installed="$PWD\Build\native-ui-app"
+          $setup=(Get-ChildItem "$PWD\Verified\Installers\*windows*.exe" | Select-Object -First 1).FullName
+          $process=Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Install exit $($process.ExitCode)" }
+          $env:QT_QPA_PLATFORM='windows'
+          $env:PYTHONHOME="$installed\runtime"
+          $env:PYTHONPATH="$installed\engine"
+          & "$installed\runtime\python.exe" -c 'from PySide6.QtWidgets import QApplication; from PySide6.QtGui import QFont,QRawFont; app=QApplication([]); font=QRawFont.fromFont(QFont("Segoe UI",12)); assert font.isValid() and all(font.supportsCharacter(ord(c)) for c in "A1Яя"); print("Native Windows font coverage:",font.familyName())'
+          if ($LASTEXITCODE -ne 0) { throw 'Native Windows font test failed' }
+          $env:SONGLAB_DATA="$PWD\Build\native-gui-data"
+          $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\native-gui-check"
+          $process=Start-Process "$installed\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Native GUI smoke exit $($process.ExitCode)" }
+          $process=Start-Process "$installed\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Uninstall exit $($process.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SongLab-Windows-native-preview
+          path: |
+            Build/native-gui-check/*.png
+            Build/native-gui-check/*.json
+            Build/native-gui-check/*.log
