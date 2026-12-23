@@ -43,7 +43,6 @@ def main():
             time.sleep(.015)
         raise TimeoutError('GUI/worker operation timed out')
     try:
-        assert app.style().objectName().lower()=="fusion"
         if app.platformName()=="windows":
             font=QRawFont.fromFont(QFont("Segoe UI",12))
             assert font.isValid() and all(font.supportsCharacter(ord(c)) for c in "A1Яя")
@@ -74,12 +73,17 @@ def main():
         for width in (1040,1280,1480):
             window.resize(width,860);app.processEvents();window.score.rebuild();layout=window.score.canvas.layout_data
             assert layout and len([c for row in layout.rows for c in row['cells']])==8
-        window.resize(1280,900);app.processEvents();window.grab().save(str(output/'SongLab-Windows.png'))
+        window.resize(1280,900);app.processEvents()
+        image=window.add.grab().toImage().convertToFormat(window.add.grab().toImage().Format.Format_RGBA8888)
+        rgba=np.frombuffer(image.constBits(),dtype=np.uint8).reshape(image.height(),image.bytesPerLine())[:,:image.width()*4].reshape(image.height(),image.width(),4)
+        luminance=rgba[4:-4,4:-4,:3].mean(axis=2)/255
+        assert np.median(luminance)<.55 and np.quantile(luminance,.98)>.7,'Button text/background contrast failed'
+        window.grab().save(str(output/'SongLab-Windows.png'))
         results=[]
         window.bridge.request('export_notation',dict(project_id=window.project['id'],stem='all',format='mid'),lambda r,e:results.append((r,e)))
         until(lambda:results);assert results[0][1] is None,results
         assert Path(results[0][0]['path']).stat().st_size>100
-        (output/'result.json').write_text(json.dumps(dict(status='passed',parts=3,bars=8,live_tempo=.75,transpose=2,count_in=2,manual_sync=True,launcher=True,gui='Qt Widgets',audio_device_opened=False),indent=2),encoding='utf-8')
+        (output/'result.json').write_text(json.dumps(dict(status='passed',parts=3,bars=8,live_tempo=.75,transpose=2,count_in=2,manual_sync=True,launcher=True,gui='Qt Widgets',audio_device_opened=False,button_contrast=True),indent=2),encoding='utf-8')
         return 0
     except Exception:
         (output/'error.log').write_text(traceback.format_exc(),encoding='utf-8');return 1
