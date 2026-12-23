@@ -1,0 +1,34 @@
+name: Diagnose installed Windows worker
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 51332715781
+          name: SongLab-Windows-x64
+          path: Previous
+      - name: Install previous build into an isolated runner directory
+        shell: pwsh
+        run: |
+          $installed="$PWD\Build\diagnostic-app"
+          $process=Start-Process "$PWD\Previous\Installers\SongLab-0.2.1-beta.1-windows-x64-setup.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Install exit $($process.ExitCode)" }
+      - name: Diagnose the packaged worker
+        shell: pwsh
+        run: python Tools/diagnose-windows-worker.py Build/diagnostic-app Build/worker-diagnostics
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Windows-worker-diagnostics
+          path: Build/worker-diagnostics
