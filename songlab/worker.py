@@ -164,6 +164,12 @@ def practice_document(project_id):
 
 
 def main():
+    # Windows BLAS/ML DLL initialization must complete on the main thread before
+    # the executor imports analysis modules. Avoid loader-lock stalls on first import.
+    if sys.platform == "win32":
+        import scipy.linalg
+        import scipy.signal
+        import torch
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="songlab-worker")
     emit({"event": "ready", "version": __version__, "data_path": str(storage.ROOT)})
 

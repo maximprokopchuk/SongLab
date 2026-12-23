@@ -33,6 +33,7 @@ def reader():
             events.put(json.loads(line))
         except ValueError:
             events.put({"event": "error", "error": "Non-JSON output: " + line[:200]})
+    events.put({"event":"error","error":"Worker exited before completing the request"})
 
 
 threading.Thread(target=reader, daemon=True).start()
@@ -44,6 +45,7 @@ def request(command, payload=None):
     process.stdin.flush()
     while True:
         event = events.get(timeout=300)
+        if event.get("event") == "progress": print(event.get("message"),flush=True)
         if event.get("event") == "error":
             raise RuntimeError(event.get("error"))
         if event.get("id") == request_id and event.get("event") == "result":
@@ -51,7 +53,7 @@ def request(command, payload=None):
 
 
 try:
-    ready = events.get(timeout=30)
+    ready = events.get(timeout=60)
     assert ready["event"] == "ready", ready
     assert "url" not in ready and "port" not in ready
     project = request("demo")
