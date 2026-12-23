@@ -42,7 +42,7 @@ jobs:
           $setupArgs=@('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"","/LOG=`"$log`"")
           $process=Start-Process -FilePath $setup -ArgumentList $setupArgs -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installer failed: $($process.ExitCode)" }
-          $env:QT_QPA_PLATFORM='offscreen'
+          $env:QT_QPA_PLATFORM='windows'
           $env:SONGLAB_DATA="$PWD\Build\windows\gui-data"
           $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\windows\gui-check"
           $process=Start-Process -FilePath "$installed\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru

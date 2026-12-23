@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from PySide6.QtWidgets import QApplication
+from PySide6.QtGui import QFont,QRawFont
 from .app import Window,SyncDialog,configure_application
 from .playback import SoundTouch
 
@@ -42,6 +43,10 @@ def main():
             time.sleep(.015)
         raise TimeoutError('GUI/worker operation timed out')
     try:
+        assert app.style().objectName().lower()=="fusion"
+        if app.platformName()=="windows":
+            font=QRawFont.fromFont(QFont("Segoe UI",12))
+            assert font.isValid() and all(font.supportsCharacter(ord(c)) for c in "A1Яя")
         processor=SoundTouch();processor.close()
         window=Window();errors=[];window.fail=lambda message:errors.append(str(message));window.show()
         until(lambda:window.ready or errors);assert not errors,errors

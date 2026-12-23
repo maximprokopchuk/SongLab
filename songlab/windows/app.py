@@ -481,6 +481,7 @@ class Window(QMainWindow):
 def _key(root,shift,mode):return note_name((root+shift)%12+60)[:-1]+(' minor' if mode=='minor' else ' major')
 
 def configure_application(app):
+    app.setStyle("Fusion")
     app.setApplicationName('SongLab');app.setOrganizationName('SongLab')
     palette=QPalette()
     for role,color in [(QPalette.ColorRole.Window,'#202321'),(QPalette.ColorRole.WindowText,'#e8ece8'),(QPalette.ColorRole.Base,'#191d1b'),(QPalette.ColorRole.AlternateBase,'#252b27'),(QPalette.ColorRole.Text,'#e8ece8'),(QPalette.ColorRole.Button,'#303732'),(QPalette.ColorRole.ButtonText,'#e8ece8'),(QPalette.ColorRole.Highlight,'#805b38'),(QPalette.ColorRole.HighlightedText,'#ffffff'),(QPalette.ColorRole.ToolTipBase,'#e8ece8'),(QPalette.ColorRole.ToolTipText,'#202321')]:palette.setColor(role,QColor(color))
