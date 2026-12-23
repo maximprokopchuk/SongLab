@@ -1,0 +1,47 @@
+name: Stage verified Windows installer
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Windows package workflow run
+        required: true
+        type: string
+      tag:
+        description: Existing draft release tag
+        required: true
+        default: v0.2.1-beta.1-windows.1
+        type: string
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Require a successful package and matching draft target
+        shell: bash
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          test "$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.conclusion')" = success
+          test "$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.name')" = 'Build Windows installer'
+          test "$(gh release view "$RELEASE_TAG" --json isDraft --jq '.isDraft')" = true
+          built="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq '.head_sha')"
+          target="$(gh release view "$RELEASE_TAG" --json targetCommitish --jq '.targetCommitish')"
+          test "$built" = "$target"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: SongLab-Windows-x64
+          path: Verified
+      - name: Check and upload the installer assets to the draft
+        shell: bash
+        working-directory: Verified/Installers
+        run: |
+          sha256sum --check SHA256SUMS-windows.txt
+          gh release upload "$RELEASE_TAG" SongLab-*-windows-x64-setup.exe SHA256SUMS-windows.txt --clobber
