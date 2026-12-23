@@ -167,6 +167,7 @@ def main():
     # Windows BLAS/ML DLL initialization must complete on the main thread before
     # the executor imports analysis modules. Avoid loader-lock stalls on first import.
     if sys.platform == "win32":
+        threading.stack_size(16 * 1024 * 1024)
         import scipy.linalg
         import scipy.signal
         import torch
