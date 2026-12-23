@@ -480,13 +480,17 @@ class Window(QMainWindow):
 
 def _key(root,shift,mode):return note_name((root+shift)%12+60)[:-1]+(' minor' if mode=='minor' else ' major')
 
-def main():
-    app=QApplication(sys.argv);app.setApplicationName('SongLab');app.setOrganizationName('SongLab')
+def configure_application(app):
+    app.setApplicationName('SongLab');app.setOrganizationName('SongLab')
     palette=QPalette()
     for role,color in [(QPalette.ColorRole.Window,'#202321'),(QPalette.ColorRole.WindowText,'#e8ece8'),(QPalette.ColorRole.Base,'#191d1b'),(QPalette.ColorRole.AlternateBase,'#252b27'),(QPalette.ColorRole.Text,'#e8ece8'),(QPalette.ColorRole.Button,'#303732'),(QPalette.ColorRole.ButtonText,'#e8ece8'),(QPalette.ColorRole.Highlight,'#805b38'),(QPalette.ColorRole.HighlightedText,'#ffffff'),(QPalette.ColorRole.ToolTipBase,'#e8ece8'),(QPalette.ColorRole.ToolTipText,'#202321')]:palette.setColor(role,QColor(color))
     app.setPalette(palette);app.setStyleSheet('QWidget{font-family:"Segoe UI";font-size:10pt} QPushButton{padding:6px 10px} QPushButton#play{background:#edb580;color:#171c18;font-size:16pt;font-weight:bold;min-width:50px;border-radius:12px} QLabel#title{font-size:20pt;font-weight:600} QLabel#logo{font-size:24pt;font-weight:700;margin-bottom:20px} QTabWidget::pane{border:0} QProgressBar{max-height:14px}')
     root=Path(__file__).resolve().parents[3];icon=root/'SongLab.ico'
     if icon.exists():app.setWindowIcon(QIcon(str(icon)))
+
+
+def main():
+    app=QApplication(sys.argv);configure_application(app)
     window=Window();window.show();return app.exec()
 
 if __name__=='__main__':raise SystemExit(main())

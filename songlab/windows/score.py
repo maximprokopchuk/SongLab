@@ -123,7 +123,7 @@ def glyph(p,name,x,y,gap,color=INK):
     p.save();p.translate(x,y);p.scale(gap/250,-gap/250);p.fillPath(_GLYPHS[name],color);p.restore()
 
 def text(p,value,x,y,size=12,color=INK,center=False,bold=False):
-    p.setFont(QFont('Segoe UI',max(7,round(size)),QFont.Weight.DemiBold if bold else QFont.Weight.Normal));p.setPen(color)
+    font=QFont('Segoe UI');font.setPixelSize(max(7,round(size)));font.setBold(bold);p.setFont(font);p.setPen(color)
     width=p.fontMetrics().horizontalAdvance(str(value));p.drawText(QPointF(x-width/2 if center else x,y+size),str(value))
 def line(p,x,y,xx,yy,color=QColor('#bbc4bd'),width=.8):p.setPen(QPen(color,width));p.drawLine(QPointF(x,y),QPointF(xx,yy))
 
@@ -180,7 +180,16 @@ class ScoreCanvas(QWidget):
                                     text(p,value,x,yy-font*.68,font,center=True)
                                 else:text(p,note_name(n['pitch']),x,y+strings*gap,9,QColor('#a54e3e'),True)
                             marks=set(t for n in events for t in n.get('techniques',[]));labels=[]
-                            if 'palm-mute' in marks:labels.append('P.M.')
+                            if 'palm-mute' in marks:
+                                index=next(i for i,(o,_) in enumerate(groups) if o==off)
+                                previous=set(t for n in groups[index-1][1] for t in n.get('techniques',[])) if index else set()
+                                if 'palm-mute' not in previous:
+                                    labels.append('P.M.');end=x
+                                    for o,ev in groups[index+1:]:
+                                        if not any('palm-mute' in n.get('techniques',[]) for n in ev):break
+                                        end=c.at(o)
+                                    if end>x+24:
+                                        p.setPen(QPen(INK,.8,Qt.PenStyle.DotLine));p.drawLine(QPointF(x+23,y-21),QPointF(end+8,y-21));line(p,end+8,y-24,end+8,y-18,INK,.8)
                             if 'vibrato' in marks:labels.append('∿')
                             if any('harmonic' in t for t in marks):labels.append('◇')
                             if 'slide:start' in marks:labels.append('/ gl.')
@@ -197,7 +206,8 @@ class ScoreCanvas(QWidget):
                                     neighbor=next(((o,e) for o,e in groups if o>off and int(o)==int(off) and max(flags(n) for n in e)>flag),None)
                                     yy=ry+11-flag*5
                                     if neighbor:line(p,x,yy,c.at(neighbor[0]),yy,INK,3)
-                                    else:line(p,x,yy,x+7,yy-9,INK,1.4)
+                                    elif not any(o<off and int(o)==int(off) and max(flags(n) for n in ev)>flag for o,ev in groups):
+                                        path=QPainterPath(QPointF(x,yy));path.cubicTo(x+10,yy-2,x+10,yy-8,x+7,yy-11);p.setPen(QPen(INK,1.3));p.setBrush(Qt.BrushStyle.NoBrush);p.drawPath(path)
                                 if any(n.get('dots',0) for n in events):p.setBrush(INK);p.drawEllipse(QRectF(x+5,ry+1,3,3))
                             if events[0].get('tuplet',0)>1:text(p,events[0]['tuplet'],x,ry+15,9,center=True)
                     for st in lane['staves']:

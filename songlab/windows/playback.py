@@ -6,6 +6,7 @@ queued PCM. The same RenderSession is exercised without an audio device in CI.
 import ctypes as C
 import os
 import queue
+import sys
 import threading
 from pathlib import Path
 import numpy as np
@@ -19,7 +20,8 @@ class SoundTouch:
     def __init__(self):
         path=os.environ.get('SONGLAB_SOUNDTOUCH')
         if not path:
-            path=str(Path(__file__).resolve().parents[3]/'audio'/'SoundTouchDLL.dll')
+            root=Path(sys.executable).resolve().parent.parent if Path(sys.executable).parent.name=='runtime' else Path(__file__).resolve().parents[3]
+            path=str(root/'audio'/'SoundTouchDLL.dll')
         self.dll=C.CDLL(path)
         ptr=C.c_void_p; samples=np.ctypeslib.ndpointer(dtype=np.float32,ndim=2,flags='C_CONTIGUOUS')
         signatures={

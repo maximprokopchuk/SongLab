@@ -51,12 +51,14 @@ $Crt=Get-ChildItem "$VsRoot\VC\Redist\MSVC\*\x64\Microsoft.VC143.CRT" -Directory
 if (!$Crt) { throw 'Visual C++ runtime redistributables not found' }
 Copy-Item "$($Crt.FullName)\*.dll" "$App\runtime" -Force
 $csc="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $csc /nologo /target:winexe /platform:x64 /reference:System.Windows.Forms.dll "/win32icon:$App\SongLab.ico" "/win32manifest:$TaskRoot\windows\Launcher.manifest" "/out:$App\SongLab.exe" "$TaskRoot\windows\Launcher.cs"; Check-Native
+& $csc /nologo /codepage:65001 /target:winexe /platform:x64 /reference:System.Windows.Forms.dll "/win32icon:$App\SongLab.ico" "/win32manifest:$TaskRoot\windows\Launcher.manifest" "/out:$App\SongLab.exe" "$TaskRoot\windows\Launcher.cs"; Check-Native
 
 # Include notices and exact versions for Windows-only packages too.
 & $Python "$TaskRoot\Tools\windows-notices.py" "$App\Licences" "$VsRoot"; Check-Native
 $env:PYTHONHOME="$App\runtime";$env:PYTHONPATH="$App\engine";$env:PYTHONDONTWRITEBYTECODE='1'
+Push-Location "$App\engine"
 & "$App\runtime\python.exe" -c 'import numpy,torch,PySide6.QtWidgets,verovio,resvg_py,sounddevice; from songlab.windows.playback import SoundTouch; s=SoundTouch(); s.close(); print("Windows embedded runtime and DSP verified")'; Check-Native
+Pop-Location
 Remove-Item Env:PYTHONHOME
 $Iscc="${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (!(Test-Path $Iscc)) { throw 'Inno Setup 6 must be installed on the Windows build runner' }

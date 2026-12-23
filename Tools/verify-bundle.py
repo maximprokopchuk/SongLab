@@ -24,7 +24,7 @@ env.update(PYTHONHOME=str(runtime), PYTHONPATH=str(resources / "engine"),
 events = queue.Queue()
 log = (args.data_dir / "verification.log").open("w")
 process = subprocess.Popen([str(executable), "-u", "-m", "songlab"],
-                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, text=True, encoding="utf-8", env=env,creationflags=subprocess.CREATE_NO_WINDOW if os.name=="nt" else 0)
+                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,cwd=str(resources/"engine"), text=True, encoding="utf-8", env=env,creationflags=subprocess.CREATE_NO_WINDOW if os.name=="nt" else 0)
 
 
 def reader():

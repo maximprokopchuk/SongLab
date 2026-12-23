@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from PySide6.QtWidgets import QApplication
-from .app import Window,SyncDialog
+from .app import Window,SyncDialog,configure_application
 from .playback import SoundTouch
 
 
@@ -33,7 +33,7 @@ def fixture_xml():
 
 def main():
     output=Path(os.environ['SONGLAB_SMOKE_OUTPUT']);output.mkdir(parents=True,exist_ok=True)
-    app=QApplication([]);window=None
+    app=QApplication([]);configure_application(app);window=None
     def until(predicate,seconds=180):
         deadline=time.monotonic()+seconds
         while time.monotonic()<deadline:
