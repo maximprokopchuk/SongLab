@@ -235,12 +235,12 @@ def parse(root):
 
 def load(project_id):
     path=storage.project_dir(project_id)/'score-import.json'
-    return json.loads(path.read_text()) if path.exists() else None
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
 
 
 def save(project_id, data):
     path=storage.project_dir(project_id)/'score-import.json'
-    temporary=path.with_suffix('.tmp');temporary.write_text(json.dumps(data,ensure_ascii=False));temporary.replace(path)
+    temporary=path.with_suffix('.tmp');temporary.write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8');temporary.replace(path)
 
 
 def import_score(job, project_id, path):
@@ -340,8 +340,8 @@ def source_xml(project_id, selected='all'):
 def export(project_id, selected, fmt):
     directory=storage.project_dir(project_id)/'exports';directory.mkdir(exist_ok=True)
     target=directory/f'SongLab-{selected}.{fmt}'
-    if fmt=='musicxml': target.write_text(source_xml(project_id,selected))
-    elif fmt=='json': target.write_text(json.dumps(document(project_id),ensure_ascii=False))
+    if fmt=='musicxml': target.write_text(source_xml(project_id,selected),encoding='utf-8')
+    elif fmt=='json': target.write_text(json.dumps(document(project_id),ensure_ascii=False),encoding='utf-8')
     elif fmt=='mid':
         from . import midi
         doc=document(project_id);parts=[]
@@ -370,7 +370,7 @@ def render(job, project_id, selected='all'):
     digest=hashlib.sha256(xml.encode()).hexdigest()[:20]
     directory=storage.project_dir(project_id)/'score-cache'/digest;directory.mkdir(parents=True,exist_ok=True)
     manifest=directory/'manifest.json'
-    if manifest.exists():return json.loads(manifest.read_text())
+    if manifest.exists():return json.loads(manifest.read_text(encoding='utf-8'))
     toolkit=verovio.toolkit();toolkit.setOptions(dict(inputFrom='xml',pageWidth=2100,pageHeight=2970,scale=40,
         adjustPageHeight=True,svgViewBox=False,header='none',footer='none',mnumInterval=1))
     if not toolkit.loadData(xml): raise ValueError('Не удалось сверстать MusicXML')
@@ -381,7 +381,7 @@ def render(job, project_id, selected='all'):
         path=directory/f'page-{number:03}.png';path.write_bytes(resvg_py.svg_to_bytes(svg_string=svg,zoom=2,background='white'))
         pages.append(dict(number=number,path=str(path),width=float(root.get('width').replace('px','')),
             height=float(root.get('height').replace('px','')),first_bar=1,last_bar=len(data['bars']),hits=[]))
-    xml_path=directory/'score.musicxml';xml_path.write_text(xml)
+    xml_path=directory/'score.musicxml';xml_path.write_text(xml,encoding='utf-8')
     result=dict(id=digest,pages=pages,bars=len(data['bars']),duration=storage.load(project_id)['duration'],
         selected=selected,parts=[dict(stem=p['stem'],count=len(p['notes']),ready=True,full=True) for p in data['parts']],musicxml=str(xml_path))
     job.check();manifest.write_text(json.dumps(result));return result

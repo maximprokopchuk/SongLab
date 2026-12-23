@@ -1,6 +1,7 @@
 import json
 import os
-import select
+import queue
+import threading
 import subprocess
 import sys
 from pathlib import Path
@@ -14,12 +15,13 @@ def test_native_worker_protocol(tmp_path):
     env = os.environ.copy()
     env['SONGLAB_DATA'] = str(tmp_path / 'worker-data')
     process = subprocess.Popen([sys.executable, '-u', '-m', 'songlab'], stdin=subprocess.PIPE,
-                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", env=env)
 
-    def receive():
-        ready, _, _ = select.select([process.stdout], [], [], 30)
-        assert ready, 'Worker response timed out'
-        return json.loads(process.stdout.readline())
+    events=queue.Queue()
+    def reader():
+        for line in process.stdout:events.put(json.loads(line))
+    threading.Thread(target=reader,daemon=True).start()
+    def receive():return events.get(timeout=30)
 
     def request(command, payload=None):
         process.stdin.write(json.dumps({'id':'test','command':command,'payload':payload or {}})+'\n')

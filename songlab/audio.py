@@ -25,7 +25,7 @@ def ffmpeg():
 
 def command(args, timeout=900):
     result = subprocess.run([ffmpeg(), "-nostdin", "-hide_banner", "-loglevel", "error", "-y", *map(str, args)],
-                            capture_output=True, timeout=timeout)
+                            capture_output=True, timeout=timeout,creationflags=subprocess.CREATE_NO_WINDOW if os.name=="nt" else 0)
     if result.returncode:
         raise RuntimeError("Ошибка аудиофайла: " + result.stderr.decode(errors="replace")[-600:])
 

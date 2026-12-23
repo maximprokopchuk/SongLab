@@ -1,0 +1,53 @@
+name: Build Windows installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      SONGLAB_DATA: '${{ github.workspace }}\Build\windows-tests'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Build standalone Windows app, DSP and installer
+        shell: pwsh
+        run: Tools/build-windows.ps1
+      - name: Test authored score and live playback without an audio device
+        shell: pwsh
+        run: |
+          $python="$PWD\Build\windows\venv\Scripts\python.exe"
+          uv pip install --python $python pytest==9.2.0 pretty-midi==0.2.11.post0
+          $env:SONGLAB_SOUNDTOUCH="$PWD\Build\windows\SongLab\audio\SoundTouchDLL.dll"
+          $env:PYTHONPATH="$PWD"
+          & $python -m pytest tests -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify the bundled worker and real Demucs
+        shell: pwsh
+        run: |
+          & "$PWD\Build\windows\venv\Scripts\python.exe" Tools/verify-bundle.py Build/windows/SongLab --data-dir Build/windows/bundle-check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify launcher and GUI offscreen without installation
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM='offscreen'
+          $env:SONGLAB_DATA="$PWD\Build\windows\gui-data"
+          $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\windows\gui-check"
+          $process=Start-Process -FilePath "$PWD\Build\windows\SongLab\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Launcher/GUI smoke failed: $($process.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SongLab-Windows-x64
+          path: |
+            Installers/*windows*.exe
+            Installers/SHA256SUMS-windows.txt
+            Build/windows/gui-check/*
+            Build/windows/bundle-check/verification.log
+          retention-days: 14

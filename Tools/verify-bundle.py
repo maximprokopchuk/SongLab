@@ -12,16 +12,19 @@ parser = argparse.ArgumentParser()
 parser.add_argument("app", type=Path)
 parser.add_argument("--data-dir", type=Path, required=True)
 args = parser.parse_args()
-resources = args.app.resolve() / "Contents/Resources"
+is_mac=args.app.suffix==".app"
+resources = args.app.resolve() / "Contents/Resources" if is_mac else args.app.resolve()
+runtime=resources/"python" if is_mac else resources/"runtime"
+executable=runtime/"bin/python3.11" if is_mac else runtime/"python.exe"
 args.data_dir.mkdir(parents=True, exist_ok=True)
 env = os.environ.copy()
-env.update(PYTHONHOME=str(resources / "python"), PYTHONPATH=str(resources / "engine"),
-           PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", SONGLAB_DATA=str(args.data_dir.resolve()),
+env.update(PYTHONHOME=str(runtime), PYTHONPATH=str(resources / "engine"),
+           PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", PYTHONUTF8="1", SONGLAB_DATA=str(args.data_dir.resolve()),
            SONGLAB_MODELS=str(resources / "models"))
 events = queue.Queue()
 log = (args.data_dir / "verification.log").open("w")
-process = subprocess.Popen([str(resources / "python/bin/python3.11"), "-u", "-m", "songlab"],
-                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, text=True, env=env)
+process = subprocess.Popen([str(executable), "-u", "-m", "songlab"],
+                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, text=True, encoding="utf-8", env=env,creationflags=subprocess.CREATE_NO_WINDOW if os.name=="nt" else 0)
 
 
 def reader():

@@ -6,7 +6,13 @@ import threading
 import uuid
 from pathlib import Path
 
-ROOT = Path(os.environ.get("SONGLAB_DATA", str(Path.home() / "Library/Application Support/SongLab")))
+def default_root():
+    import sys
+    if sys.platform == 'win32':return Path(os.environ.get('LOCALAPPDATA',Path.home()/'AppData/Local'))/'SongLab'
+    if sys.platform == 'darwin':return Path.home()/'Library/Application Support/SongLab'
+    return Path(os.environ.get('XDG_DATA_HOME',Path.home()/'.local/share'))/'SongLab'
+
+ROOT = Path(os.environ.get("SONGLAB_DATA", str(default_root())))
 PROJECTS = ROOT / "projects"
 MODELS = ROOT / "models"
 LOCK = threading.RLock()
@@ -45,14 +51,14 @@ def create(title):
 
 def load(project_id):
     with LOCK:
-        return json.loads((project_dir(project_id) / "project.json").read_text())
+        return json.loads((project_dir(project_id) / "project.json").read_text(encoding='utf-8'))
 
 
 def save(data):
     with LOCK:
         path = project_dir(data["id"]) / "project.json"
         temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2))
+        temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2),encoding='utf-8')
         temporary.replace(path)
 
 
@@ -68,7 +74,7 @@ def all_projects():
     result = []
     for path in PROJECTS.glob("*/project.json"):
         try:
-            result.append(json.loads(path.read_text()))
+            result.append(json.loads(path.read_text(encoding='utf-8')))
         except (ValueError, OSError):
             pass
     return sorted(result, key=lambda x: x["created"], reverse=True)
