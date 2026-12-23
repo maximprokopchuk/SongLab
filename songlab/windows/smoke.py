@@ -1,4 +1,4 @@
-"""Exercise the installed-layout launcher/UI offscreen, without installation/audio output."""
+"""Exercise the installed launcher/UI without opening an audio device."""
 import json
 import os
 import time
@@ -58,7 +58,8 @@ def main():
                 t=np.arange(n)/44100;envelope=np.minimum(1,t/.01)*np.minimum(1,(n/44100-t)/.03)
                 signal[start:start+n]+=(.06*np.sin(2*np.pi*440*2**((note['pitch']-69)/12)*t)*envelope).astype('float32')
         wave=output/'тестовая-песня.wav';sf.write(wave,np.repeat(signal[:,None],2,axis=1),44100)
-        window.task('import',dict(path=str(wave),separate=False))
+        previews=os.environ.get('SONGLAB_PREVIEW')=='1'
+        window.task('import',dict(path=str(wave),separate=previews))
         until(lambda:not window.busy and window.project is not None or errors);assert not errors,errors
         xml=output/'учебная-партитура.musicxml';xml.write_text(fixture_xml(),encoding='utf-8');window.import_score(xml)
         until(lambda:not window.busy and window.document is not None or errors);assert not errors,errors
@@ -83,6 +84,14 @@ def main():
         window.bridge.request('export_notation',dict(project_id=window.project['id'],stem='all',format='mid'),lambda r,e:results.append((r,e)))
         until(lambda:results);assert results[0][1] is None,results
         assert Path(results[0][0]['path']).stat().st_size>100
+        if previews:
+            assert len(window.project['stems'])==6
+            window.tabs.setCurrentIndex(0);window.preset('guitar');app.processEvents()
+            window.grab().save(str(output/'SongLab-Windows-mixer.png'))
+            window.tabs.setCurrentIndex(1);window.mode.setCurrentIndex(1);app.processEvents();window.score.rebuild();app.processEvents()
+            window.grab().save(str(output/'SongLab-Windows-notes.png'))
+            sync=SyncDialog(window);sync.show();app.processEvents()
+            sync.grab().save(str(output/'SongLab-Windows-sync.png'));sync.close()
         (output/'result.json').write_text(json.dumps(dict(status='passed',parts=3,bars=8,live_tempo=.75,transpose=2,count_in=2,manual_sync=True,launcher=True,gui='Qt Widgets',audio_device_opened=False,button_contrast=True),indent=2),encoding='utf-8')
         return 0
     except Exception:
