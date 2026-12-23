@@ -23,3 +23,9 @@ Demucs weights come from the original project's official public model endpoint a
 
 
 Verovio is used unmodified through its dynamically loaded Python extension, including the upstream resource data. Its source, license and copyright notices remain available at the links above and in the embedded distribution metadata. The replaceable module and data are located at `SongLab.app/Contents/Resources/python/lib/python3.11/site-packages/verovio`; SongLab does not prohibit modifying or replacing this LGPL library. An altered app bundle needs a new local code signature to run on macOS. Verovio is credited in the About dialog. The application's own source and build instructions are public in this repository.
+
+## Windows desktop
+
+Windows uses PySide6 Essentials / Qt 6.8.3 (LGPL-3.0 / GPL-3.0), dynamically loaded and replaceable, instead of Apple UI frameworks. [Qt for Python source](https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.8.3). SoundTouch 2.3.3 (LGPL-2.1-or-later) supplies tempo/pitch DSP through a replaceable DLL; the complete upstream source archive and license are included in the installer. [SoundTouch source](https://www.surina.net/soundtouch/soundtouch-2.3.3.tar.gz). The only build adjustment moves compiler flags to the correct CMake option; `Tools/build-windows.ps1` records it.
+
+PortAudio / sounddevice supply device playback under their distribution licenses (MIT); Inno Setup builds the installer. Unmodified Microsoft Visual C++ runtime DLLs are included under Microsoft's redistribution terms. Full notices, installed package versions, Python metadata, Qt LGPL texts, SoundTouch source and licenses ship in the runtime and `Licences/` folder. This application does not restrict replacing or rebuilding its LGPL libraries. Windows uses the same AGPL SongLab source license.

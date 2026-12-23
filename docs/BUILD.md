@@ -37,3 +37,7 @@ swiftc native/Language.swift native/Models.swift native/PracticeLayout.swift nat
 - `songlab/worker.py`: приватный IPC; `storage.py`: локальные проекты.
 
 Developer ID и нотариализация опциональны: `SONGLAB_SIGN_IDENTITY`, `SONGLAB_INSTALLER_IDENTITY`. Сборка использует текущие закреплённые версии зависимостей, лицензии находятся в `Licences/` и metadata Python-пакетов. Исторические отчёты распознавания относятся к старым версиям и не описывают 0.2.
+
+## Windows x64
+
+Windows-порт и EXE-установщик: [сборка, проверки и использование](WINDOWS.md). Отдельный lock-файл `requirements-windows-lock.txt`, скрипт `Tools/build-windows.ps1` и workflow `.github/workflows/windows-package.yml`. Mac продолжает использовать SwiftUI/AppKit и AVAudioEngine.

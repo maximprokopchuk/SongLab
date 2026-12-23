@@ -2,6 +2,8 @@
 
 **Download 0.2.1 Beta 1**<br>
 **[macOS PKG · Apple Silicon](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SongLab-0.2.1-beta.1-macOS-arm64.pkg)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SHA256SUMS.txt)
+**[Windows EXE · x64](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.1-beta.1-windows.1)** · [Windows guide](docs/WINDOWS.md)
+
 
 **English** · [Русский](README.ru.md) · [Quick start](#start) · [Installation](#installation) · [Help](#help) · [All files](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.1-beta.1)
 
