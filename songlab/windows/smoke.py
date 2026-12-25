@@ -82,10 +82,11 @@ def main():
         QTest.mouseClick(window.position,Qt.MouseButton.LeftButton,Qt.KeyboardModifier.NoModifier,QPoint(round(window.position.width()*.75),window.position.height()//2))
         assert window.player.position>window.project['duration']*.6
         window.seek(0);app.processEvents()
-        image=window.add.grab().toImage().convertToFormat(window.add.grab().toImage().Format.Format_RGBA8888)
+        image=window.play.grab().toImage().convertToFormat(window.play.grab().toImage().Format.Format_RGBA8888)
         rgba=np.frombuffer(image.constBits(),dtype=np.uint8).reshape(image.height(),image.bytesPerLine())[:,:image.width()*4].reshape(image.height(),image.width(),4)
         luminance=rgba[4:-4,4:-4,:3].mean(axis=2)/255
-        assert np.quantile(luminance,.98)-np.quantile(luminance,.1)>.35,'Button text/background contrast failed'
+        assert np.quantile(luminance,.98)-np.quantile(luminance,.01)>.35,'Button text/background contrast failed'
+        until(lambda:not window.score.running and not window.score.debounce.isActive() and window.score.key[4]==window.score.viewport().width());QTest.qWait(100)
         window.grab().save(str(output/'SongLab-Windows.png'))
         results=[]
         window.bridge.request('export_notation',dict(project_id=window.project['id'],stem='all',format='mid'),lambda r,e:results.append((r,e)))

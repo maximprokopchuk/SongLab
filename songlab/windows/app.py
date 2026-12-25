@@ -63,7 +63,7 @@ class SyncPanel(QWidget):
         layout.addWidget(button('Связать с записью',self.add))
         hint=QLabel('Кнопка Play и шкала внизу управляют записью. Фиолетовые точки на шкале можно перетаскивать.');hint.setWordWrap(True);layout.addWidget(hint)
         self.table=QTableWidget(0,3);self.table.setHorizontalHeaderLabels(['Такт · доля','Секунды','']);self.table.horizontalHeader().setStretchLastSection(True);self.table.setColumnWidth(0,112);self.table.setColumnWidth(1,92);self.table.setMinimumHeight(90)
-        layout.addWidget(self.table);self.status=QLabel('');layout.addWidget(self.status)
+        layout.addWidget(self.table);self.status=QLabel('');self.status.setWordWrap(True);layout.addWidget(self.status)
         layout.addLayout(row(button('−50 мс',lambda:self.shift(-.05)),button('+50 мс',lambda:self.shift(.05)),None,button('Авто',self.reset)))
         self.apply=button('Применить',self.save);layout.addWidget(self.apply)
         self.refresh();self.timer=QTimer(self);self.timer.timeout.connect(self.tick);self.timer.start(100)
@@ -223,7 +223,9 @@ class Window(QMainWindow):
         if self.width()<760:
             dock.setFloating(True);available=self.screen().availableGeometry();dock.resize(min(360,available.width()-24),min(560,available.height()-64));dock.move(available.x()+12,available.y()+24)
         elif dock.isFloating():dock.setFloating(False)
-        dock.show();dock.raise_();self.adapt()
+        dock.show();dock.raise_()
+        if dock.isFloating():dock.activateWindow()
+        self.adapt()
     def show_mixer(self):
         self.sync_dock.hide();self.show_panel(self.mixer_dock)
     def timeline_editing(self,value):self.seeking=value

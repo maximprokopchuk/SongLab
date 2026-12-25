@@ -54,14 +54,18 @@ try:
         assert control.isVisible() and w.rect().contains(control.mapTo(w,control.rect().bottomRight()))
     fraction=w.score.viewport().width()*w.score.viewport().height()/(w.width()*w.height())
     if w.width()>=900 and w.height()>=580:assert fraction>.55,fraction
+    wait(lambda:not w.score.running and not w.score.debounce.isActive() and w.score.key[4]==w.score.viewport().width());QTest.qWait(100)
     w.grab().save(str(out/'practice.png'))
     QTest.mouseClick(w.position,Qt.MouseButton.LeftButton,Qt.KeyboardModifier.NoModifier,w.position.rect().center());position=w.player.position
     assert doc['project']['duration']*.4<position<doc['project']['duration']*.6
     QTest.keyClick(w.position,Qt.Key.Key_Right);assert abs(w.player.position-position-1)<.01
     w.tick();assert abs(w.position.value()/1000-w.player.position)<.01
-    w.seek(0);w.show_mixer();QTest.qWait(100);gain=w.track_widgets['guitar'][2];gain.setFocus();QTest.qWait(30)
-    focused=app.focusWidget() is gain;w.mute('guitar');QTest.qWait(30)
-    assert w.track_widgets['guitar'][2] is gain and (not focused or app.focusWidget() is gain)
+    w.seek(0);w.show_mixer();QTest.qWait(100);gain=w.track_widgets['guitar'][2]
+    if w.mixer_dock.isFloating():w.mixer_dock.activateWindow()
+    QTest.qWait(100);gain.setFocus();QTest.qWait(100)
+    focused=app.focusWidget() is gain;assert focused,'Mixer control did not receive focus'
+    w.mute('guitar');QTest.qWait(30)
+    assert w.track_widgets['guitar'][2] is gain and app.focusWidget() is gain
     w.set_speed(75);w.count.setCurrentIndex(2);gain.setValue(80);w.persist_settings();assert 'practice_document' not in commands,commands
     w.grab().save(str(out/'mixer.png'));w.mixer_dock.hide();QTest.qWait(100)
     w.busy=True;w.update_enabled();speed=w.project['settings']['tempo'];w.faster.click();QTest.keyClick(w,Qt.Key.Key_F7)
