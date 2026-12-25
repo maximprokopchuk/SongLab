@@ -14,7 +14,7 @@ from PySide6.QtGui import QPainter,QPainterPath,QColor,QFont,QPen,QPixmap
 from PySide6.QtWidgets import QWidget,QScrollArea
 
 INK=QColor('#202622');GRAY=QColor('#89928d');BLUE=QColor('#276ed0')
-_NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B']
+_NAMES=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B']
 def note_name(p):return _NAMES[p%12]+str(p//12-1)
 def clock(t):return f'{max(0,int(t))//60}:{max(0,int(t))%60:02}'
 def diatonic(p):return (p//12-1)*7+[0,0,1,1,2,3,3,4,4,5,5,6][p%12]
@@ -220,7 +220,7 @@ class ScoreCanvas(QWidget):
                                     if drum_lane(n['pitch'])<2:line(p,x-4,yy-4,x+4,yy+4,INK,1.5);line(p,x-4,yy+4,x+4,yy-4,INK,1.5)
                                     else:p.setBrush(INK);p.setPen(Qt.PenStyle.NoPen);p.drawEllipse(QRectF(x-5,yy-3,10,6))
                                 elif n.get('string') and n.get('fret') is not None and 1<=n['string']<=strings:
-                                    yy=y+(n['string']-1)*gap;value='×' if n.get('dead') else f"({n['fret']})" if n.get('tie_stop') else str(n['fret'])
+                                    yy=y+(n['string']-1)*gap;value='x' if n.get('dead') else f"({n['fret']})" if n.get('tie_stop') else str(n['fret'])
                                     font=L.font*(.75 if n.get('grace') or n.get('tie_stop') else 1);p.fillRect(QRectF(x-max(font,len(value)*font*.67)/2-2,yy-font*.62,max(font,len(value)*font*.67)+4,font*1.35),Qt.GlobalColor.white)
                                     text(p,value,x,yy-font*.68,font,center=True)
                                 else:text(p,note_name(n['pitch']),x,y+strings*gap,9,QColor('#a54e3e'),True)
@@ -235,11 +235,19 @@ class ScoreCanvas(QWidget):
                                         end=c.at(o)
                                     if end>x+24:
                                         p.setPen(QPen(INK,.8,Qt.PenStyle.DotLine));p.drawLine(QPointF(x+23,y-21),QPointF(end+8,y-21));line(p,end+8,y-24,end+8,y-18,INK,.8)
-                            if 'vibrato' in marks:labels.append('∿')
-                            if any('harmonic' in t for t in marks):labels.append('◇')
-                            if 'slide:start' in marks:labels.append('/ gl.')
+                            if 'vibrato' in marks:
+                                wave=QPainterPath(QPointF(x-10,y-22))
+                                for k in range(4):wave.cubicTo(x-8+k*5,y-29,x-7+k*5,y-15,x-5+k*5,y-22)
+                                p.setPen(QPen(INK,1));p.setBrush(Qt.BrushStyle.NoBrush);p.drawPath(wave)
+                            if any('harmonic' in t for t in marks):
+                                diamond=QPainterPath(QPointF(x,y-29));diamond.lineTo(x+5,y-23);diamond.lineTo(x,y-17);diamond.lineTo(x-5,y-23);diamond.closeSubpath()
+                                p.setPen(QPen(INK,1));p.setBrush(Qt.BrushStyle.NoBrush);p.drawPath(diamond)
+                            if 'slide:start' in marks:line(p,x-7,y-17,x+7,y-29,INK,1.2)
                             for t in sorted(marks):
-                                if t.startswith('bend:'):labels.append(('↘' if float(t[5:])<0 else '↗')+t[5:].lstrip('-'))
+                                if t.startswith('bend:'):
+                                    down=float(t[5:])<0;tip_y=y-15 if down else y-34
+                                    line(p,x-4,y-20,x+9,tip_y,INK,1.1);line(p,x+9,tip_y,x+4,tip_y+(5 if not down else -5),INK,1.1)
+                                    labels.append(t[5:].lstrip('-'))
                             for t,label in [('hammer-on:start','H'),('pull-off:start','P'),('tap','T')]:
                                 if any(v==t or v.startswith(t+':') for v in marks):labels.append(label)
                             text(p,' '.join(labels),x,y-30,10,center=True)

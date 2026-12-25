@@ -6,6 +6,11 @@ on:
         description: Successful Windows installer build
         required: true
         type: string
+      overlay_python:
+        description: Preflight checked-out Windows Python code with packaged dependencies
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -30,6 +35,7 @@ jobs:
           $setup=(Get-ChildItem "$PWD\Verified\Installers\*windows*.exe" | Select-Object -First 1).FullName
           $process=Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Install exit $($process.ExitCode)" }
+          if ('${{ inputs.overlay_python }}' -eq 'true') { Copy-Item "$PWD\songlab\windows\*" "$installed\engine\songlab\windows" -Recurse -Force }
           $env:QT_QPA_PLATFORM='windows'
           $env:PYTHONHOME="$installed\runtime"
           $env:PYTHONPATH="$installed\engine"
