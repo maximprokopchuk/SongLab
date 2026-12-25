@@ -1,0 +1,317 @@
+{
+  "release": "v0.2.1-beta.1-windows.2",
+  "source": "53a3df893df50bd126423d3892d7812ead26fdba",
+  "run": "https://github.com/maximprokopchuk/SongLab/actions/runs/51805085325",
+  "reports": {
+    "scale-1": {
+      "status": "passed",
+      "version": "windows.2",
+      "platform": "windows",
+      "scale": "1",
+      "module": "D:\\a\\SongLab\\SongLab\\Build\\windows\\installed-check\\engine\\songlab\\windows\\app.py",
+      "available": [
+        1024,
+        728
+      ],
+      "window": [
+        960,
+        600
+      ],
+      "fits_work_area": true,
+      "score_area_fraction": 0.576,
+      "seek_click": true,
+      "seek_keyboard": true,
+      "mixer_identity": true,
+      "focus_preserved": true,
+      "settings_commands": [
+        "settings"
+      ],
+      "idle_paints_per_600ms": 0,
+      "busy_commands": true,
+      "accessible_names": [
+        "Позиция в записи",
+        "Темп воспроизведения, проценты",
+        "Транспонирование, полутоны",
+        "Отсчёт перед началом",
+        "Общая громкость"
+      ],
+      "sync_select_preserves_audio": true,
+      "large_score_layout_ready_ms": 481.72,
+      "gui_gap_p95_ms": 22.1,
+      "gui_gap_max_ms": 63.04,
+      "audio_device_opened": false
+    },
+    "scale-1.25": {
+      "status": "passed",
+      "version": "windows.2",
+      "platform": "windows",
+      "scale": "1.25",
+      "module": "D:\\a\\SongLab\\SongLab\\Build\\windows\\installed-check\\engine\\songlab\\windows\\app.py",
+      "available": [
+        819,
+        582
+      ],
+      "window": [
+        795,
+        518
+      ],
+      "fits_work_area": true,
+      "score_area_fraction": 0.539,
+      "seek_click": true,
+      "seek_keyboard": true,
+      "mixer_identity": true,
+      "focus_preserved": true,
+      "settings_commands": [
+        "settings"
+      ],
+      "idle_paints_per_600ms": 0,
+      "busy_commands": true,
+      "accessible_names": [
+        "Позиция в записи",
+        "Темп воспроизведения, проценты",
+        "Транспонирование, полутоны",
+        "Отсчёт перед началом",
+        "Общая громкость"
+      ],
+      "sync_select_preserves_audio": true,
+      "large_score_layout_ready_ms": 460.89,
+      "gui_gap_p95_ms": 26.68,
+      "gui_gap_max_ms": 53.07,
+      "audio_device_opened": false
+    },
+    "scale-1.5": {
+      "status": "passed",
+      "version": "windows.2",
+      "platform": "windows",
+      "scale": "1.5",
+      "module": "D:\\a\\SongLab\\SongLab\\Build\\windows\\installed-check\\engine\\songlab\\windows\\app.py",
+      "available": [
+        683,
+        485
+      ],
+      "window": [
+        659,
+        421
+      ],
+      "fits_work_area": true,
+      "score_area_fraction": 0.439,
+      "seek_click": true,
+      "seek_keyboard": true,
+      "mixer_identity": true,
+      "focus_preserved": true,
+      "settings_commands": [
+        "settings"
+      ],
+      "idle_paints_per_600ms": 0,
+      "busy_commands": true,
+      "accessible_names": [
+        "Позиция в записи",
+        "Темп воспроизведения, проценты",
+        "Транспонирование, полутоны",
+        "Отсчёт перед началом",
+        "Общая громкость"
+      ],
+      "sync_select_preserves_audio": true,
+      "large_score_layout_ready_ms": 478.69,
+      "gui_gap_p95_ms": 19.86,
+      "gui_gap_max_ms": 58.64,
+      "audio_device_opened": false
+    },
+    "scale-2": {
+      "status": "passed",
+      "version": "windows.2",
+      "platform": "windows",
+      "scale": "2",
+      "module": "D:\\a\\SongLab\\SongLab\\Build\\windows\\installed-check\\engine\\songlab\\windows\\app.py",
+      "available": [
+        512,
+        364
+      ],
+      "window": [
+        488,
+        300
+      ],
+      "fits_work_area": true,
+      "score_area_fraction": 0.203,
+      "seek_click": true,
+      "seek_keyboard": true,
+      "mixer_identity": true,
+      "focus_preserved": true,
+      "settings_commands": [
+        "settings"
+      ],
+      "idle_paints_per_600ms": 0,
+      "busy_commands": true,
+      "accessible_names": [
+        "Позиция в записи",
+        "Темп воспроизведения, проценты",
+        "Транспонирование, полутоны",
+        "Отсчёт перед началом",
+        "Общая громкость"
+      ],
+      "sync_select_preserves_audio": true,
+      "large_score_layout_ready_ms": 480.41,
+      "gui_gap_p95_ms": 18.5,
+      "gui_gap_max_ms": 65.15,
+      "audio_device_opened": false
+    }
+  },
+  "cold_preflight": {
+    "source": "21594cf (checked-out Python overlay on packaged dependencies)",
+    "run": "https://github.com/maximprokopchuk/SongLab/actions/runs/51804824753",
+    "reports": {
+      "scale-1": {
+        "status": "passed",
+        "version": "windows.2",
+        "platform": "windows",
+        "scale": "1",
+        "module": "D:\\a\\SongLab\\SongLab\\Build\\native-ui-app\\engine\\songlab\\windows\\app.py",
+        "available": [
+          1024,
+          728
+        ],
+        "window": [
+          960,
+          600
+        ],
+        "fits_work_area": true,
+        "score_area_fraction": 0.576,
+        "seek_click": true,
+        "seek_keyboard": true,
+        "mixer_identity": true,
+        "focus_preserved": true,
+        "settings_commands": [
+          "settings"
+        ],
+        "idle_paints_per_600ms": 0,
+        "busy_commands": true,
+        "accessible_names": [
+          "Позиция в записи",
+          "Темп воспроизведения, проценты",
+          "Транспонирование, полутоны",
+          "Отсчёт перед началом",
+          "Общая громкость"
+        ],
+        "sync_select_preserves_audio": true,
+        "large_score_layout_ready_ms": 485.3,
+        "gui_gap_p95_ms": 22.49,
+        "gui_gap_max_ms": 44.7,
+        "audio_device_opened": false
+      },
+      "scale-1.25": {
+        "status": "passed",
+        "version": "windows.2",
+        "platform": "windows",
+        "scale": "1.25",
+        "module": "D:\\a\\SongLab\\SongLab\\Build\\native-ui-app\\engine\\songlab\\windows\\app.py",
+        "available": [
+          819,
+          582
+        ],
+        "window": [
+          795,
+          518
+        ],
+        "fits_work_area": true,
+        "score_area_fraction": 0.539,
+        "seek_click": true,
+        "seek_keyboard": true,
+        "mixer_identity": true,
+        "focus_preserved": true,
+        "settings_commands": [
+          "settings"
+        ],
+        "idle_paints_per_600ms": 0,
+        "busy_commands": true,
+        "accessible_names": [
+          "Позиция в записи",
+          "Темп воспроизведения, проценты",
+          "Транспонирование, полутоны",
+          "Отсчёт перед началом",
+          "Общая громкость"
+        ],
+        "sync_select_preserves_audio": true,
+        "large_score_layout_ready_ms": 491.87,
+        "gui_gap_p95_ms": 22.0,
+        "gui_gap_max_ms": 52.05,
+        "audio_device_opened": false
+      },
+      "scale-1.5": {
+        "status": "passed",
+        "version": "windows.2",
+        "platform": "windows",
+        "scale": "1.5",
+        "module": "D:\\a\\SongLab\\SongLab\\Build\\native-ui-app\\engine\\songlab\\windows\\app.py",
+        "available": [
+          683,
+          485
+        ],
+        "window": [
+          659,
+          421
+        ],
+        "fits_work_area": true,
+        "score_area_fraction": 0.407,
+        "seek_click": true,
+        "seek_keyboard": true,
+        "mixer_identity": true,
+        "focus_preserved": true,
+        "settings_commands": [
+          "settings"
+        ],
+        "idle_paints_per_600ms": 0,
+        "busy_commands": true,
+        "accessible_names": [
+          "Позиция в записи",
+          "Темп воспроизведения, проценты",
+          "Транспонирование, полутоны",
+          "Отсчёт перед началом",
+          "Общая громкость"
+        ],
+        "sync_select_preserves_audio": true,
+        "large_score_layout_ready_ms": 508.37,
+        "gui_gap_p95_ms": 24.54,
+        "gui_gap_max_ms": 57.01,
+        "audio_device_opened": false
+      },
+      "scale-2": {
+        "status": "passed",
+        "version": "windows.2",
+        "platform": "windows",
+        "scale": "2",
+        "module": "D:\\a\\SongLab\\SongLab\\Build\\native-ui-app\\engine\\songlab\\windows\\app.py",
+        "available": [
+          512,
+          364
+        ],
+        "window": [
+          488,
+          300
+        ],
+        "fits_work_area": true,
+        "score_area_fraction": 0.246,
+        "seek_click": true,
+        "seek_keyboard": true,
+        "mixer_identity": true,
+        "focus_preserved": true,
+        "settings_commands": [
+          "settings"
+        ],
+        "idle_paints_per_600ms": 0,
+        "busy_commands": true,
+        "accessible_names": [
+          "Позиция в записи",
+          "Темп воспроизведения, проценты",
+          "Транспонирование, полутоны",
+          "Отсчёт перед началом",
+          "Общая громкость"
+        ],
+        "sync_select_preserves_audio": true,
+        "large_score_layout_ready_ms": 534.53,
+        "gui_gap_p95_ms": 18.32,
+        "gui_gap_max_ms": 44.64,
+        "audio_device_opened": false
+      }
+    }
+  }
+}
