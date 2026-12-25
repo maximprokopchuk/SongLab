@@ -1,15 +1,15 @@
 # SongLab · Минусовки, ноты и табы
 
-**Скачать 0.2.1 Бета 1**<br>
-**[macOS PKG · Apple Silicon](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SongLab-0.2.1-beta.1-macOS-arm64.pkg)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SHA256SUMS.txt)
-**[Windows EXE · x64](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.1-beta.1-windows.2)** · [Руководство Windows](docs/WINDOWS.md)
+**Скачать · macOS 0.2.1 Бета 1 / Windows UI 2**<br>
+**[macOS PKG · Apple Silicon](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SongLab-0.2.1-beta.1-macOS-arm64.pkg)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SHA256SUMS.txt)<br>
+**[Windows UI 2 · EXE x64](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1-windows.2/SongLab-0.2.1-beta.1-windows.2-x64-setup.exe)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1-windows.2/SHA256SUMS-windows.txt) · [Руководство Windows](docs/WINDOWS.md)
 
 
-[English](README.md) · **Русский** · [Быстрый старт](#start) · [Установка](#installation) · [Помощь](#help) · [Все файлы](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.1-beta.1)
+[English](README.md) · **Русский** · [Быстрый старт](#start) · [Установка](#installation) · [Помощь](#help) · [Все файлы](https://github.com/maximprokopchuk/SongLab/releases)
 
-Сделай минусовку из записи, открой партию гитары в табах и разучи сложные такты в своём темпе. **SongLab работает локально на Mac с Apple Silicon и macOS 14 или новее.**
+Сделай минусовку из записи, открой партию гитары в табах и разучи сложные такты в своём темпе. **SongLab работает локально на macOS 14+ (Apple Silicon) и Windows 10/11 x64.**
 
-Выбери **Русский** внизу боковой панели. Язык сохраняется для следующих запусков.
+На Mac выбери **Русский** внизу боковой панели. Язык сохраняется для следующих запусков. Windows UI 2 — на русском: [инструкция и клавиши](docs/WINDOWS.md), [скриншоты и проверка](docs/WINDOWS-UI-2-VERIFICATION.md). Шаги и снимки ниже относятся к macOS.
 
 ![Микшер SongLab с выключенной гитарой и настроенными уровнями баса и барабанов](Assets/mixer-ru.png)
 

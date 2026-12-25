@@ -1,4 +1,8 @@
-**SongLab Windows UI 2 · v0.2.1-beta.1-windows.2**
+**SongLab 0.2.1 Beta 1 · Windows UI 2**
+
+**[Скачать установщик EXE · Windows 10/11 x64](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1-windows.2/SongLab-0.2.1-beta.1-windows.2-x64-setup.exe)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1-windows.2/SHA256SUMS-windows.txt)
+
+Закрой SongLab и запусти установщик поверх прежней Windows-беты. Проекты и импортированные MusicXML сохраняются; обновление проверено на Windows.
 
 Полностью переработан рабочий экран Windows после аудита UI. Партитура теперь занимает основную площадь; библиотека, компактный микшер и синхронизация открываются как сворачиваемые панели. На тесном экране второстепенные команды доступны через меню, начальный размер учитывает рабочую область и масштаб Windows.
 
@@ -18,3 +22,14 @@ MusicXML/MXL, все авторские партии и приёмы, темп 2
 [Руководство и клавиши](https://github.com/maximprokopchuk/SongLab/blob/main/docs/WINDOWS.md). macOS-пакет этим релизом не обновляется.
 
 Проверки окончательного пакета: 22 теста, настоящий Demucs, обновление поверх предыдущей беты с сохранением MusicXML, установленный UI при 100/125/150/200%, фокус, перемотка и удаление. [Измерения и скриншоты](https://github.com/maximprokopchuk/SongLab/blob/main/docs/WINDOWS-UI-2-VERIFICATION.md).
+
+![Новый рабочий экран Windows UI 2](https://raw.githubusercontent.com/maximprokopchuk/SongLab/26d34717e2194697919c2cc3324c43c81cf16aec/docs/images/windows-ui-2/practice.png)
+
+<details>
+<summary>Микшер и синхронизация</summary>
+
+![Микшер рядом с партитурой](https://raw.githubusercontent.com/maximprokopchuk/SongLab/26d34717e2194697919c2cc3324c43c81cf16aec/docs/images/windows-ui-2/mixer.png)
+
+![Синхронизация MusicXML с записью](https://raw.githubusercontent.com/maximprokopchuk/SongLab/26d34717e2194697919c2cc3324c43c81cf16aec/docs/images/windows-ui-2/sync.png)
+
+</details>

@@ -1,15 +1,15 @@
 # SongLab · Backing tracks, scores and tabs
 
-**Download 0.2.1 Beta 1**<br>
-**[macOS PKG · Apple Silicon](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SongLab-0.2.1-beta.1-macOS-arm64.pkg)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SHA256SUMS.txt)
-**[Windows EXE · x64](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.1-beta.1-windows.2)** · [Windows guide](docs/WINDOWS.md)
+**Download · macOS 0.2.1 Beta 1 / Windows UI 2**<br>
+**[macOS PKG · Apple Silicon](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SongLab-0.2.1-beta.1-macOS-arm64.pkg)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1/SHA256SUMS.txt)<br>
+**[Windows UI 2 · EXE x64](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1-windows.2/SongLab-0.2.1-beta.1-windows.2-x64-setup.exe)** · [SHA-256](https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1-windows.2/SHA256SUMS-windows.txt) · [Windows guide](docs/WINDOWS.md)
 
 
-**English** · [Русский](README.ru.md) · [Quick start](#start) · [Installation](#installation) · [Help](#help) · [All files](https://github.com/maximprokopchuk/SongLab/releases/tag/v0.2.1-beta.1)
+**English** · [Русский](README.ru.md) · [Quick start](#start) · [Installation](#installation) · [Help](#help) · [All files](https://github.com/maximprokopchuk/SongLab/releases)
 
-Make a backing track from a recording, follow the guitar part in a score and loop the difficult bars at your own speed. **SongLab runs locally on Apple Silicon Macs with macOS 14 or later.**
+Make a backing track from a recording, follow the guitar part in a score and loop the difficult bars at your own speed. **SongLab runs locally on macOS 14+ (Apple Silicon) and Windows 10/11 x64.**
 
-The app opens in English. Choose **Русский** or **English** at the bottom of the sidebar. SongLab remembers your choice.
+The Mac app opens in English. Choose **Русский** or **English** at the bottom of the sidebar. SongLab remembers your choice. Windows UI 2 is currently in Russian: [Windows guide](docs/WINDOWS.md), [screenshots and verification](docs/WINDOWS-UI-2-VERIFICATION.md). The steps and screenshots below describe macOS.
 
 ![SongLab mixer with the guitar muted and the bass and drum levels adjusted](Assets/mixer-en.png)
 
