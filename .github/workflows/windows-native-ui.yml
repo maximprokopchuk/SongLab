@@ -35,13 +35,17 @@ jobs:
           $env:PYTHONPATH="$installed\engine"
           & "$installed\runtime\python.exe" -c 'from PySide6.QtWidgets import QApplication; from PySide6.QtGui import QFont,QRawFont; app=QApplication([]); font=QRawFont.fromFont(QFont("Segoe UI",12)); assert font.isValid() and all(font.supportsCharacter(ord(c)) for c in "A1Яя"); print("Native Windows font coverage:",font.familyName())'
           if ($LASTEXITCODE -ne 0) { throw 'Native Windows font test failed' }
-          $env:SONGLAB_DATA="$PWD\Build\native-gui-data"
-          $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\native-gui-check"
-          $env:SONGLAB_PREVIEW='1'
-          # Only the capture/test script is refreshed; the application is the packaged release.
-          Copy-Item "$PWD\songlab\windows\smoke.py" "$installed\engine\songlab\windows\smoke.py"
-          $process=Start-Process "$installed\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "Native GUI smoke exit $($process.ExitCode)" }
+          $script="$PWD\Tools\verify-windows-ui.py"
+          $results="$PWD\Build\native-gui-check"
+          Push-Location "$installed\engine"
+          try {
+            foreach ($scale in @('1','1.25','1.5','2')) {
+              $env:QT_SCALE_FACTOR=$scale
+              $env:SONGLAB_DATA="$results\data-$scale"
+              & "$installed\runtime\python.exe" $script "$results\scale-$scale"
+              if ($LASTEXITCODE -ne 0) { throw "Native UI scale $scale failed" }
+            }
+          } finally { Pop-Location }
           $process=Start-Process "$installed\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Uninstall exit $($process.ExitCode)" }
       - uses: actions/upload-artifact@v4
@@ -49,6 +53,6 @@ jobs:
         with:
           name: SongLab-Windows-native-preview
           path: |
-            Build/native-gui-check/*.png
-            Build/native-gui-check/*.json
-            Build/native-gui-check/*.log
+            Build/native-gui-check/scale-*/*.png
+            Build/native-gui-check/scale-*/*.json
+            Build/native-gui-check/scale-*/*.log
