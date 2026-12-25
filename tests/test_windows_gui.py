@@ -27,7 +27,7 @@ def test_score_parts_timing_geometry_and_resize(tmp_path):
                     assert all(0<=rect.center().x()<=layout.width and 0<=rect.center().y()<=layout.height for rect,_ in layout.hits)
                     row,cell=layout.current(16.9);assert cell.bar['index']==7
     from songlab.windows.app import Window
-    window=Window(doc,start_worker=False);window.tabs.setCurrentIndex(1);window.show();app.processEvents()
+    window=Window(doc,start_worker=False);window.show();app.processEvents()
     assert window.summary.text()=='3 партий · 8 тактов'
     window.part.setCurrentIndex(2);assert window.score.selected=='P2'
     window.close()

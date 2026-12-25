@@ -9,7 +9,7 @@ on:
       tag:
         description: Existing draft release tag
         required: true
-        default: v0.2.1-beta.1-windows.1
+        default: v0.2.1-beta.1-windows.2
         type: string
 permissions:
   contents: write
@@ -44,4 +44,4 @@ jobs:
         working-directory: Verified/Installers
         run: |
           sha256sum --check SHA256SUMS-windows.txt
-          gh release upload "$RELEASE_TAG" SongLab-*-windows-x64-setup.exe SHA256SUMS-windows.txt --clobber
+          gh release upload "$RELEASE_TAG" SongLab-*windows*-x64-setup.exe SHA256SUMS-windows.txt --clobber

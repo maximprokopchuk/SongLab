@@ -7,8 +7,8 @@
 [Setup]
 AppId={{39AD3811-54D1-45CF-A012-460D2E75FA26}
 AppName=SongLab
-AppVersion=0.2.1-beta.1
-VersionInfoVersion=0.2.1.1
+AppVersion=0.2.1-beta.1-windows.2
+VersionInfoVersion=0.2.1.2
 AppPublisher=SongLab contributors
 AppPublisherURL=https://github.com/maximprokopchuk/SongLab
 AppSupportURL=https://github.com/maximprokopchuk/SongLab/issues
@@ -21,7 +21,7 @@ ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 MinVersion=10.0.17763
 OutputDir={#OutputDir}
-OutputBaseFilename=SongLab-0.2.1-beta.1-windows-x64-setup
+OutputBaseFilename=SongLab-0.2.1-beta.1-windows.2-x64-setup
 Compression=lzma2/normal
 LZMANumBlockThreads=2
 SolidCompression=yes

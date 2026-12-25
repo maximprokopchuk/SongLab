@@ -8,7 +8,9 @@ import numpy as np
 import soundfile as sf
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QFont,QRawFont
-from .app import Window,SyncDialog,configure_application
+from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt,QPoint
+from .app import Window,SyncPanel,configure_application
 from .playback import SoundTouch
 
 
@@ -67,18 +69,23 @@ def main():
         original_pitch=window.document['parts'][0]['notes'][0]['pitch']
         window.set_speed(75);window.pitch.setValue(2);window.count.setCurrentIndex(2);window.persist_settings()
         until(lambda:window.document['parts'][0]['notes'][0]['pitch']==original_pitch+2 or errors);assert not errors,errors
-        sync=SyncDialog(window);sync.anchors=[dict(score=0,audio=.1),dict(score=16,audio=16.1)];sync.refresh();sync.save()
+        window.sync_dialog();sync=window.sync_panel;sync.anchors=[dict(score=0,audio=.1),dict(score=16,audio=16.1)];sync.refresh();sync.save()
         until(lambda:not window.busy or errors)
-        assert not errors,errors;assert window.document['sync']['method']=='manual';sync.close()
-        window.tabs.setCurrentIndex(1);window.part.setCurrentIndex(1)
+        assert not errors,errors;assert window.document['sync']['method']=='manual';window.sync_dock.hide()
+        window.part.setCurrentIndex(1)
         for width in (1040,1280,1480):
-            window.resize(width,860);app.processEvents();window.score.rebuild();layout=window.score.canvas.layout_data
+            window.resize(width,860);app.processEvents();window.score.rebuild();until(lambda:window.score.key is not None and window.score.key[1]==window.part.currentData() and window.score.key[4]==window.score.viewport().width());layout=window.score.canvas.layout_data
             assert layout and len([c for row in layout.rows for c in row['cells']])==8
-        window.resize(1280,900);app.processEvents()
+        available=window.screen().availableGeometry();window.resize(min(1280,available.width()-24),min(800,available.height()-64));window.move(available.x()+12,available.y()+12);app.processEvents()
+        until(lambda:window.score.key[4]==window.score.viewport().width())
+        assert available.contains(window.frameGeometry()),(available,window.frameGeometry())
+        QTest.mouseClick(window.position,Qt.MouseButton.LeftButton,Qt.KeyboardModifier.NoModifier,QPoint(round(window.position.width()*.75),window.position.height()//2))
+        assert window.player.position>window.project['duration']*.6
+        window.seek(0);app.processEvents()
         image=window.add.grab().toImage().convertToFormat(window.add.grab().toImage().Format.Format_RGBA8888)
         rgba=np.frombuffer(image.constBits(),dtype=np.uint8).reshape(image.height(),image.bytesPerLine())[:,:image.width()*4].reshape(image.height(),image.width(),4)
         luminance=rgba[4:-4,4:-4,:3].mean(axis=2)/255
-        assert np.median(luminance)<.55 and np.quantile(luminance,.98)>.7,'Button text/background contrast failed'
+        assert np.quantile(luminance,.98)-np.quantile(luminance,.1)>.35,'Button text/background contrast failed'
         window.grab().save(str(output/'SongLab-Windows.png'))
         results=[]
         window.bridge.request('export_notation',dict(project_id=window.project['id'],stem='all',format='mid'),lambda r,e:results.append((r,e)))
@@ -86,13 +93,13 @@ def main():
         assert Path(results[0][0]['path']).stat().st_size>100
         if previews:
             assert len(window.project['stems'])==6
-            window.tabs.setCurrentIndex(0);window.preset('guitar');app.processEvents()
+            window.show_mixer();window.preset('guitar');app.processEvents();until(lambda:window.score.key[4]==window.score.viewport().width())
             window.grab().save(str(output/'SongLab-Windows-mixer.png'))
-            window.tabs.setCurrentIndex(1);window.mode.setCurrentIndex(1);app.processEvents();window.score.rebuild();app.processEvents()
+            window.mixer_dock.hide();window.mode.setCurrentIndex(1);app.processEvents();window.score.rebuild();until(lambda:window.score.key[2]=='both' and window.score.key[4]==window.score.viewport().width())
             window.grab().save(str(output/'SongLab-Windows-notes.png'))
-            sync=SyncDialog(window);sync.show();app.processEvents()
-            sync.grab().save(str(output/'SongLab-Windows-sync.png'));sync.close()
-        (output/'result.json').write_text(json.dumps(dict(status='passed',parts=3,bars=8,live_tempo=.75,transpose=2,count_in=2,manual_sync=True,launcher=True,gui='Qt Widgets',audio_device_opened=False,button_contrast=True),indent=2),encoding='utf-8')
+            window.sync_dialog();app.processEvents();until(lambda:window.score.key[4]==window.score.viewport().width())
+            window.grab().save(str(output/'SongLab-Windows-sync.png'));window.sync_dock.hide()
+        (output/'result.json').write_text(json.dumps(dict(status='passed',parts=3,bars=8,live_tempo=.75,transpose=2,count_in=2,manual_sync=True,launcher=True,gui='Qt Widgets UI 2',responsive=True,seek_click=True,audio_device_opened=False,button_contrast=True),indent=2),encoding='utf-8')
         return 0
     except Exception:
         (output/'error.log').write_text(traceback.format_exc(),encoding='utf-8');return 1

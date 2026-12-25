@@ -37,16 +37,32 @@ jobs:
         shell: pwsh
         run: |
           $installed="$PWD\Build\windows\installed-check"
-          $setup="$PWD\Installers\SongLab-0.2.1-beta.1-windows-x64-setup.exe"
+          $setup="$PWD\Installers\SongLab-0.2.1-beta.1-windows.2-x64-setup.exe"
           $log="$PWD\Build\windows\installer-check.log"
           $setupArgs=@('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"","/LOG=`"$log`"")
           $process=Start-Process -FilePath $setup -ArgumentList $setupArgs -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installer failed: $($process.ExitCode)" }
           $env:QT_QPA_PLATFORM='windows'
+          $env:SONGLAB_PREVIEW='1'
           $env:SONGLAB_DATA="$PWD\Build\windows\gui-data"
           $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\windows\gui-check"
           $process=Start-Process -FilePath "$installed\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installed launcher/GUI smoke failed: $($process.ExitCode)" }
+          $script="$PWD\Tools\verify-windows-ui.py"
+          $results="$PWD\Build\windows\ui-verification"
+          $env:PYTHONHOME="$installed\runtime"
+          $env:PYTHONPATH="$installed\engine"
+          Remove-Item Env:SONGLAB_PREVIEW
+          Push-Location "$installed\engine"
+          try {
+            foreach ($scale in @('1','1.25','1.5','2')) {
+              $env:QT_SCALE_FACTOR=$scale
+              $env:SONGLAB_DATA="$results\data-$scale"
+              & "$installed\runtime\python.exe" $script "$results\scale-$scale"
+              if ($LASTEXITCODE -ne 0) { throw "UI regression scale $scale failed" }
+            }
+          } finally { Pop-Location }
+          $env:SONGLAB_DATA="$PWD\Build\windows\gui-data"
           $process=Start-Process -FilePath "$installed\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Uninstaller failed: $($process.ExitCode)" }
           if (Test-Path "$installed\SongLab.exe") { throw 'Uninstall left the executable behind' }
@@ -61,4 +77,7 @@ jobs:
             Build/windows/gui-check/*
             Build/windows/bundle-check/verification.log
             Build/windows/installer-check.log
+            Build/windows/ui-verification/scale-*/*.png
+            Build/windows/ui-verification/scale-*/*.json
+            Build/windows/ui-verification/scale-*/*.log
           retention-days: 14

@@ -48,12 +48,17 @@ class Bridge(QObject):
         if callback:callback(event.get('result'),None if event.get('event')=='result' else event.get('error','Обработка отменена'))
     def cancel(self,key):self.send(dict(command='cancel',payload=dict(id=key)))
     def stop(self):
-        self.closing=True
-        if self.process:
-            try:self.send(dict(command='shutdown'));self.process.wait(timeout=2)
-            except Exception:
-                self.process.terminate()
-                try:self.process.wait(timeout=2)
-                except subprocess.TimeoutExpired:self.process.kill();self.process.wait()
-            self.process=None
-        if hasattr(self,'log'):self.log.close()
+        self.closing=True;process=self.process;self.process=None
+        log=getattr(self,'log',None)
+        if process:
+            def finish():
+                try:
+                    process.stdin.write(json.dumps(dict(command='shutdown'))+'\n');process.stdin.flush();process.wait(timeout=2)
+                except Exception:
+                    process.terminate()
+                    try:process.wait(timeout=2)
+                    except subprocess.TimeoutExpired:process.kill();process.wait()
+                finally:
+                    if log:log.close()
+            threading.Thread(target=finish,name='SongLab worker shutdown',daemon=False).start()
+        elif log:log.close()

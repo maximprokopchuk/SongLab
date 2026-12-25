@@ -5,7 +5,6 @@ on:
       run_id:
         description: Successful Windows installer build
         required: true
-        default: '51343996483'
         type: string
 permissions:
   contents: read
