@@ -44,7 +44,8 @@ class AudioController:
                     revision,kind,args=command
                     if kind=='close':
                         try:player.pause()
-                        finally:return
+                        except Exception as exc:self.error=str(exc)
+                        return
                     if kind=='play':
                         project,original,solo,count,meter,position,master=args
                         player.position=position;player.master=master;last_play=(project,original,solo,meter)

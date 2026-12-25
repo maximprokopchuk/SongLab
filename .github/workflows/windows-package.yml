@@ -39,6 +39,18 @@ jobs:
           $installed="$PWD\Build\windows\installed-check"
           $setup="$PWD\Installers\SongLab-0.2.1-beta.1-windows.2-x64-setup.exe"
           $log="$PWD\Build\windows\installer-check.log"
+          $previous="$PWD\Build\windows\previous-setup.exe"
+          Invoke-WebRequest 'https://github.com/maximprokopchuk/SongLab/releases/download/v0.2.1-beta.1-windows.1/SongLab-0.2.1-beta.1-windows-x64-setup.exe' -OutFile $previous
+          if ((Get-FileHash $previous -Algorithm SHA256).Hash.ToLowerInvariant() -ne '9dfe586f247b5ae372cb1716f2617941afbb8c594e118def5487cf290651c342') { throw 'Previous installer checksum mismatch' }
+          $env:QT_QPA_PLATFORM='windows'
+          $env:SONGLAB_DATA="$PWD\Build\windows\gui-data"
+          $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\windows\previous-check"
+          $process=Start-Process $previous -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Previous installer failed' }
+          $process=Start-Process "$installed\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Previous version fixture failed' }
+          $preserved=Get-ChildItem "$env:SONGLAB_DATA\projects" -Recurse -Filter score-import.json | ForEach-Object { @{Path=$_.FullName;Hash=(Get-FileHash $_.FullName -Algorithm SHA256).Hash} }
+          if (!$preserved) { throw 'Upgrade fixture did not create an imported score' }
           $setupArgs=@('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"","/LOG=`"$log`"")
           $process=Start-Process -FilePath $setup -ArgumentList $setupArgs -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installer failed: $($process.ExitCode)" }
@@ -48,6 +60,9 @@ jobs:
           $env:SONGLAB_SMOKE_OUTPUT="$PWD\Build\windows\gui-check"
           $process=Start-Process -FilePath "$installed\SongLab.exe" -ArgumentList '--smoke-test' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installed launcher/GUI smoke failed: $($process.ExitCode)" }
+          foreach ($item in $preserved) {
+            if (!(Test-Path $item.Path) -or (Get-FileHash $item.Path -Algorithm SHA256).Hash -ne $item.Hash) { throw 'Upgrade changed the existing score' }
+          }
           $script="$PWD\Tools\verify-windows-ui.py"
           $results="$PWD\Build\windows\ui-verification"
           $env:PYTHONHOME="$installed\runtime"
@@ -77,6 +92,8 @@ jobs:
             Build/windows/gui-check/*
             Build/windows/bundle-check/verification.log
             Build/windows/installer-check.log
+            Build/windows/previous-check/*.log
+            Build/windows/previous-check/*.json
             Build/windows/ui-verification/scale-*/*.png
             Build/windows/ui-verification/scale-*/*.json
             Build/windows/ui-verification/scale-*/*.log

@@ -36,7 +36,8 @@ def window(qtapp,tmp_path):
         elif command=='practice_document':callback(copy.deepcopy(doc),None)
         return 'test'
     w.bridge.request=request;w.resize(960,600);w.show();w.activateWindow()
-    until(qtapp,lambda:w.score.key is not None)
+    until(qtapp,lambda:w.score.key is not None);QTest.qWait(150)
+    until(qtapp,lambda:w.score.key[4]==w.score.viewport().width())
     yield w
     w.settings_timer.stop();w.dirty_fields.clear();w.close();w.player.wait_closed();qtapp.processEvents()
 
@@ -109,3 +110,18 @@ def test_audio_lifecycle_commands_do_not_block_caller():
     while len(calls)<3 and time.monotonic()<end:time.sleep(.01)
     assert len(calls)>=3 and all(thread!=main for _,thread in calls)
     controller.close();assert controller.wait_closed()
+
+
+def test_old_layout_result_cannot_replace_returned_selection(window,qtapp,monkeypatch):
+    from songlab.windows import score as module
+    original=module.Layout
+    def slow(*args):
+        if args[-1]=='both':time.sleep(.12)
+        return original(*args)
+    monkeypatch.setattr(module,'Layout',slow)
+    w=window;old=w.score.key
+    w.score.mode='both';w.score._request()
+    assert w.score.running
+    w.score.mode=old[2];w.score._request()
+    until(qtapp,lambda:not w.score.running)
+    assert w.score.key==old
