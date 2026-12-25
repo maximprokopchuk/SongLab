@@ -1,0 +1,51 @@
+name: Audit packaged Windows UI
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51343996483
+          name: SongLab-Windows-x64
+          path: Verified
+      - name: Install release in disposable runner and audit UI at four scales
+        shell: pwsh
+        run: |
+          $installed="$PWD\Build\ui-audit-app"
+          $setup=(Get-ChildItem "$PWD\Verified\Installers\*windows*.exe" | Select-Object -First 1).FullName
+          $process=Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS',"/DIR=`"$installed`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Install exit $($process.ExitCode)" }
+          $script="$PWD\Tools\audit-windows-ui.py"
+          $results="$PWD\Build\ui-audit"
+          $env:QT_QPA_PLATFORM='windows'
+          $env:PYTHONHOME="$installed\runtime"
+          $env:PYTHONPATH="$installed\engine"
+          Push-Location "$installed\engine"
+          try {
+            foreach ($scale in @('1','1.25','1.5','2')) {
+              $env:QT_SCALE_FACTOR=$scale
+              $env:SONGLAB_DATA="$results\data-$scale"
+              & "$installed\runtime\python.exe" $script "$results\scale-$scale"
+              if ($LASTEXITCODE -ne 0) { throw "Audit scale $scale failed" }
+            }
+          } finally { Pop-Location }
+          $process=Start-Process "$installed\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Uninstall exit $($process.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SongLab-Windows-UI-audit
+          path: |
+            Build/ui-audit/scale-*/*.png
+            Build/ui-audit/scale-*/report.json
+          retention-days: 14
