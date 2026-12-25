@@ -1,5 +1,5 @@
 """Regression gates and native screenshots for the installed Windows UI 2."""
-import copy,json,os,sys,time,xml.etree.ElementTree as ET
+import copy,json,os,sys,time,faulthandler,gc,threading,xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
 from PySide6.QtCore import Qt,QPoint,QTimer,QSignalBlocker
@@ -79,12 +79,19 @@ try:
     w.move_sync_marker(0,1000);assert w.sync_panel.anchors[0]['audio']==1
     if w.sync_dock.isFloating():assert available.contains(w.sync_dock.frameGeometry()),(available,w.sync_dock.frameGeometry())
     wait(lambda:w.score.key[4]==w.score.viewport().width());w.grab().save(str(out/'sync.png'));w.sync_dock.hide()
-    large=fixture(900);gaps=[];last=[time.perf_counter()]
+    large=fixture(900);gaps=[];last=[time.perf_counter()];collections=[]
+    trace=(out/'stall-trace.log').open('w',encoding='utf-8')
+    def collecting(phase,info):collections.append((phase,info['generation'],time.perf_counter(),threading.get_ident()))
+    gc.callbacks.append(collecting)
+    faulthandler.dump_traceback_later(.18,file=trace)
     def sample():
+        faulthandler.cancel_dump_traceback_later();faulthandler.dump_traceback_later(.18,file=trace)
         now=time.perf_counter();gaps.append((now-last[0])*1000);last[0]=now
     timer=QTimer();timer.setInterval(10);timer.timeout.connect(sample);timer.start()
     started=time.perf_counter();w.score.document=large;w.score.selected='all';w.score.mode='both';w.score.rebuild()
     wait(lambda:w.score.key and w.score.key[0]==large['id']);QTest.qWait(150);timer.stop()
+    faulthandler.cancel_dump_traceback_later();gc.callbacks.remove(collecting);trace.close()
+    (out/'collections.json').write_text(json.dumps(collections),encoding='utf-8')
     assert not w.errors,w.errors
     assert len(gaps)>3 and max(gaps)<180,gaps
     layout_ready_ms=(time.perf_counter()-started)*1000
