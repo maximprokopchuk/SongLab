@@ -64,7 +64,7 @@ class SyncPanel(QWidget):
         hint=QLabel('Кнопка Play и шкала внизу управляют записью. Фиолетовые точки на шкале можно перетаскивать.');hint.setWordWrap(True);layout.addWidget(hint)
         self.table=QTableWidget(0,3);self.table.setHorizontalHeaderLabels(['Такт · доля','Секунды','']);self.table.horizontalHeader().setStretchLastSection(True);self.table.setColumnWidth(0,112);self.table.setColumnWidth(1,92);self.table.setMinimumHeight(90)
         layout.addWidget(self.table);self.status=QLabel('');self.status.setWordWrap(True);layout.addWidget(self.status)
-        layout.addLayout(row(button('−50 мс',lambda:self.shift(-.05)),button('+50 мс',lambda:self.shift(.05)),None,button('Авто',self.reset)))
+        layout.addLayout(row(button('-50 мс',lambda:self.shift(-.05)),button('+50 мс',lambda:self.shift(.05)),None,button('Авто',self.reset)))
         self.apply=button('Применить',self.save);layout.addWidget(self.apply)
         self.refresh();self.timer=QTimer(self);self.timer.timeout.connect(self.tick);self.timer.start(100)
     def meter(self):
@@ -177,12 +177,12 @@ class Window(QMainWindow):
         tl.addLayout(row(self.start_button,self.play,self.at,self.position,self.end,self.volume))
         self.speed=self.bind(slider(25,200,100));self.speed.hide();self.speed.valueChanged.connect(self.set_speed);self.speed.setAccessibleName('Скорость воспроизведения');self.speed.setToolTip('Скорость, 25–200%')
         self.speed_value=self.bind(spin(25,200,100));self.speed_value.setSuffix('%');self.speed_value.setFixedWidth(76);self.speed_value.setAccessibleName('Темп воспроизведения, проценты');self.speed_value.setToolTip('Темп на лету · F6/F7 ±5%, Shift ±1%');self.speed_value.valueChanged.connect(self.set_speed)
-        self.slower=self.action_button('−',lambda:self.change_speed(-5));self.slower.setFixedWidth(30);self.slower.setToolTip('Медленнее · F6');self.slower.setAccessibleName('Медленнее на 5 процентов')
+        self.slower=self.action_button('-',lambda:self.change_speed(-5));self.slower.setFixedWidth(30);self.slower.setToolTip('Медленнее · F6');self.slower.setAccessibleName('Медленнее на 5 процентов')
         self.faster=self.action_button('+',lambda:self.change_speed(5));self.faster.setFixedWidth(30);self.faster.setToolTip('Быстрее · F7');self.faster.setAccessibleName('Быстрее на 5 процентов')
         self.presets=[]
         for value in (50,75,100):
             b=self.action_button(f'{value}%',lambda v=value:self.set_speed(v));b.setCheckable(True);b.setFixedWidth(48);self.presets.append(b)
-        self.pitch=self.bind(spin(-12,12,0));self.pitch.setSuffix(' пт');self.pitch.setFixedWidth(76);self.pitch.setAccessibleName('Транспонирование, полутоны');self.pitch.setToolTip('Высота звука: −12…+12 полутонов');self.pitch.valueChanged.connect(self.set_pitch)
+        self.pitch=self.bind(spin(-12,12,0));self.pitch.setSuffix(' пт');self.pitch.setFixedWidth(76);self.pitch.setAccessibleName('Транспонирование, полутоны');self.pitch.setToolTip('Высота звука: -12…+12 полутонов');self.pitch.valueChanged.connect(self.set_pitch)
         self.repeat=self.bind(QCheckBox('A–B'));self.repeat.setToolTip('Повторять выбранный фрагмент');self.repeat.setAccessibleName('Повтор A–B');self.repeat.toggled.connect(self.set_loop)
         self.a=self.action_button('A · 0:00',lambda:self.mark('a'));self.b=self.action_button('B · 0:00',lambda:self.mark('b'))
         self.count=self.bind(QComboBox());self.count.addItems(['Без отсчёта','1 такт','2 такта']);self.count.setCurrentIndex(1);self.count.setAccessibleName('Отсчёт перед началом');self.count.setToolTip('Отсчёт перед началом');self.count.currentIndexChanged.connect(self.count_changed)
@@ -333,7 +333,7 @@ class Window(QMainWindow):
     def update_metadata(self):
         if not self.project:return
         p=self.project;a=p['analysis'];root=a.get('root');key=_key(root,p['settings']['semitones'],a.get('mode')) if root is not None else a.get('key','Тональность —')
-        self.metadata.setText(f"{key} · {(a.get('bpm') or 120)*p['settings']['tempo']:.1f} BPM · {clock(p['duration'])}"+(' · ≈ авто' if a.get('estimated') else ''))
+        self.metadata.setText(f"{key} · {(a.get('bpm') or 120)*p['settings']['tempo']:.1f} BPM · {clock(p['duration'])}"+(' · оценка' if a.get('estimated') else ''))
     def build_tracks(self):
         if not self.project:return
         p=self.project;s=p['settings'];ids=[t['id'] for t in p['stems']] or ['original']
@@ -546,7 +546,7 @@ class Window(QMainWindow):
     def edit_metadata(self):
         if not self.project:return
         p=self.project;a=p['analysis'];dialog=QDialog(self);dialog.setWindowTitle('Песня и исходный темп');layout=QFormLayout(dialog)
-        title=QLineEdit(p['title']);bpm=spin(20,400,a.get('bpm') or 120,1);root=QComboBox();root.addItems(['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B']);root.setCurrentIndex(a.get('root') or 0)
+        title=QLineEdit(p['title']);bpm=spin(20,400,a.get('bpm') or 120,1);root=QComboBox();root.addItems(['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B']);root.setCurrentIndex(a.get('root') or 0)
         mode=QComboBox();mode.addItems(['Минор','Мажор']);mode.setCurrentIndex(0 if a.get('mode')=='minor' else 1)
         for label,w in [('Название',title),('Исходный BPM',bpm),('Тоника',root),('Лад',mode)]:layout.addRow(label,w)
         def save():
