@@ -1,0 +1,985 @@
+{
+  "release": "v0.2.1-beta.1-windows.1",
+  "app_commit": "29ef56bdbc5d32836d29a890282812844559c803",
+  "audit_commit": "17f144b",
+  "run_url": "https://github.com/maximprokopchuk/SongLab/actions/runs/51790724321",
+  "method": "Packaged Qt Widgets UI, synthetic score, isolated state probes. No audio device or worker process in the UI harness. scores.document timed separately using disposable storage. QT_SCALE_FACTOR exercises DPI mapping.",
+  "reports": {
+    "scale-1": {
+      "scale": "1",
+      "platform": "windows",
+      "audio_device_opened": false,
+      "app_module": "D:\\a\\SongLab\\SongLab\\Build\\ui-audit-app\\engine\\songlab\\windows\\app.py",
+      "fixture": {
+        "bars": 164,
+        "parts": 3,
+        "notes": 3936
+      },
+      "document": {
+        "json_bytes": 1632552,
+        "median_ms": 141.828,
+        "max_ms": 149.477
+      },
+      "screen": {
+        "available_logical": [
+          0,
+          0,
+          1024,
+          728
+        ],
+        "device_pixel_ratio": 1.0
+      },
+      "geometry": [
+        {
+          "requested": [
+            1280,
+            900
+          ],
+          "actual": [
+            1280,
+            900
+          ],
+          "frame": [
+            8,
+            8,
+            1280,
+            931
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            998,
+            418
+          ],
+          "score_area_fraction": 0.362
+        },
+        {
+          "requested": [
+            1040,
+            720
+          ],
+          "actual": [
+            1040,
+            720
+          ],
+          "frame": [
+            8,
+            8,
+            1040,
+            751
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            758,
+            238
+          ],
+          "score_area_fraction": 0.241
+        },
+        {
+          "requested": [
+            1366,
+            768
+          ],
+          "actual": [
+            1040,
+            749
+          ],
+          "frame": [
+            8,
+            8,
+            1040,
+            780
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            758,
+            267
+          ],
+          "score_area_fraction": 0.26
+        }
+      ],
+      "seek_track_click": {
+        "signals": {
+          "pressed": 0,
+          "released": 0,
+          "changed": 2
+        },
+        "slider_after_click_ms": 10,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "seek_keyboard": {
+        "slider_after_right_ms": 1,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "settings_roundtrips": {
+        "tempo": [
+          "settings",
+          "practice_document"
+        ],
+        "count_in": [
+          "settings",
+          "practice_document"
+        ],
+        "gain": [
+          "settings",
+          "practice_document"
+        ],
+        "mute": [
+          "settings",
+          "practice_document"
+        ]
+      },
+      "busy_state": {
+        "speed_slider_enabled": false,
+        "plus_5_button_enabled": true,
+        "preset_50_enabled": true,
+        "part_picker_enabled": true,
+        "zoom_enabled": true,
+        "metadata_button_enabled": true,
+        "tempo_before_after_click": [
+          0.75,
+          0.8
+        ]
+      },
+      "mixer_recreation": {
+        "focused_before": true,
+        "old_slider_alive_after_mute": false,
+        "focused_after": null
+      },
+      "accessible_controls": [
+        {
+          "control": "tempo",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "position",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "master",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "pitch",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "count_in",
+          "accessible_name": "",
+          "tooltip": ""
+        }
+      ],
+      "idle_visible_score": {
+        "seconds": 1.504,
+        "paints": 31,
+        "paints_per_second": 20.6,
+        "paint_total_ms": 163.19,
+        "paint_max_ms": 7.39,
+        "process_cpu_ms": 0.0,
+        "audio_playing": false
+      },
+      "full_score_end": {
+        "canvas": [
+          998,
+          73880
+        ],
+        "scroll_maximum": 73462
+      },
+      "layout_cost": {
+        "164": {
+          "tabs": {
+            "median_ms": 23.556,
+            "max_ms": 23.623
+          },
+          "both": {
+            "median_ms": 34.055,
+            "max_ms": 34.097
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 904.383,
+            "max_ms": 904.383
+          }
+        },
+        "900": {
+          "tabs": {
+            "median_ms": 179.649,
+            "max_ms": 182.507
+          },
+          "both": {
+            "median_ms": 245.821,
+            "max_ms": 247.936
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 6039.541,
+            "max_ms": 6039.541
+          }
+        }
+      },
+      "long_title": {
+        "window_actual": [
+          1040,
+          720
+        ],
+        "minimum_size_hint": [
+          873,
+          570
+        ],
+        "label_width": 657,
+        "text_width": 3180,
+        "word_wrap": false
+      },
+      "sync_geometry": {
+        "frame": [
+          168,
+          93,
+          700,
+          591
+        ],
+        "fits_work_area": true
+      }
+    },
+    "scale-1.25": {
+      "scale": "1.25",
+      "platform": "windows",
+      "audio_device_opened": false,
+      "app_module": "D:\\a\\SongLab\\SongLab\\Build\\ui-audit-app\\engine\\songlab\\windows\\app.py",
+      "fixture": {
+        "bars": 164,
+        "parts": 3,
+        "notes": 3936
+      },
+      "document": {
+        "json_bytes": 1632556,
+        "median_ms": 125.488,
+        "max_ms": 125.696
+      },
+      "screen": {
+        "available_logical": [
+          0,
+          0,
+          819,
+          582
+        ],
+        "device_pixel_ratio": 1.25
+      },
+      "geometry": [
+        {
+          "requested": [
+            1280,
+            900
+          ],
+          "actual": [
+            1280,
+            900
+          ],
+          "frame": [
+            8,
+            8,
+            1280,
+            925
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            998,
+            410
+          ],
+          "score_area_fraction": 0.355
+        },
+        {
+          "requested": [
+            1040,
+            720
+          ],
+          "actual": [
+            1040,
+            720
+          ],
+          "frame": [
+            8,
+            8,
+            1040,
+            745
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            758,
+            230
+          ],
+          "score_area_fraction": 0.233
+        },
+        {
+          "requested": [
+            1366,
+            768
+          ],
+          "actual": [
+            1366,
+            768
+          ],
+          "frame": [
+            8,
+            8,
+            1366,
+            793
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            1084,
+            278
+          ],
+          "score_area_fraction": 0.287
+        }
+      ],
+      "seek_track_click": {
+        "signals": {
+          "pressed": 0,
+          "released": 0,
+          "changed": 2
+        },
+        "slider_after_click_ms": 10,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "seek_keyboard": {
+        "slider_after_right_ms": 1,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "settings_roundtrips": {
+        "tempo": [
+          "settings",
+          "practice_document"
+        ],
+        "count_in": [
+          "settings",
+          "practice_document"
+        ],
+        "gain": [
+          "settings",
+          "practice_document"
+        ],
+        "mute": [
+          "settings",
+          "practice_document"
+        ]
+      },
+      "busy_state": {
+        "speed_slider_enabled": false,
+        "plus_5_button_enabled": true,
+        "preset_50_enabled": true,
+        "part_picker_enabled": true,
+        "zoom_enabled": true,
+        "metadata_button_enabled": true,
+        "tempo_before_after_click": [
+          0.75,
+          0.8
+        ]
+      },
+      "mixer_recreation": {
+        "focused_before": true,
+        "old_slider_alive_after_mute": false,
+        "focused_after": null
+      },
+      "accessible_controls": [
+        {
+          "control": "tempo",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "position",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "master",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "pitch",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "count_in",
+          "accessible_name": "",
+          "tooltip": ""
+        }
+      ],
+      "idle_visible_score": {
+        "seconds": 1.501,
+        "paints": 31,
+        "paints_per_second": 20.7,
+        "paint_total_ms": 176.59,
+        "paint_max_ms": 6.2,
+        "process_cpu_ms": 0.0,
+        "audio_playing": false
+      },
+      "full_score_end": {
+        "canvas": [
+          998,
+          73880
+        ],
+        "scroll_maximum": 73470
+      },
+      "layout_cost": {
+        "164": {
+          "tabs": {
+            "median_ms": 23.06,
+            "max_ms": 23.535
+          },
+          "both": {
+            "median_ms": 32.22,
+            "max_ms": 33.309
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 882.426,
+            "max_ms": 882.426
+          }
+        },
+        "900": {
+          "tabs": {
+            "median_ms": 172.435,
+            "max_ms": 174.081
+          },
+          "both": {
+            "median_ms": 238.272,
+            "max_ms": 245.485
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 6002.138,
+            "max_ms": 6002.138
+          }
+        }
+      },
+      "long_title": {
+        "window_actual": [
+          1040,
+          720
+        ],
+        "minimum_size_hint": [
+          878,
+          579
+        ],
+        "label_width": 655,
+        "text_width": 3212,
+        "word_wrap": false
+      },
+      "sync_geometry": {
+        "frame": [
+          109,
+          0,
+          700,
+          585
+        ],
+        "fits_work_area": false
+      }
+    },
+    "scale-1.5": {
+      "scale": "1.5",
+      "platform": "windows",
+      "audio_device_opened": false,
+      "app_module": "D:\\a\\SongLab\\SongLab\\Build\\ui-audit-app\\engine\\songlab\\windows\\app.py",
+      "fixture": {
+        "bars": 164,
+        "parts": 3,
+        "notes": 3936
+      },
+      "document": {
+        "json_bytes": 1632555,
+        "median_ms": 125.346,
+        "max_ms": 126.418
+      },
+      "screen": {
+        "available_logical": [
+          0,
+          0,
+          683,
+          485
+        ],
+        "device_pixel_ratio": 1.5
+      },
+      "geometry": [
+        {
+          "requested": [
+            1280,
+            900
+          ],
+          "actual": [
+            1280,
+            900
+          ],
+          "frame": [
+            8,
+            8,
+            1280,
+            921
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            998,
+            410
+          ],
+          "score_area_fraction": 0.355
+        },
+        {
+          "requested": [
+            1040,
+            720
+          ],
+          "actual": [
+            1040,
+            720
+          ],
+          "frame": [
+            8,
+            8,
+            1040,
+            741
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            758,
+            230
+          ],
+          "score_area_fraction": 0.233
+        },
+        {
+          "requested": [
+            1366,
+            768
+          ],
+          "actual": [
+            1366,
+            768
+          ],
+          "frame": [
+            8,
+            8,
+            1366,
+            789
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            1084,
+            278
+          ],
+          "score_area_fraction": 0.287
+        }
+      ],
+      "seek_track_click": {
+        "signals": {
+          "pressed": 0,
+          "released": 0,
+          "changed": 2
+        },
+        "slider_after_click_ms": 10,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "seek_keyboard": {
+        "slider_after_right_ms": 1,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "settings_roundtrips": {
+        "tempo": [
+          "settings",
+          "practice_document"
+        ],
+        "count_in": [
+          "settings",
+          "practice_document"
+        ],
+        "gain": [
+          "settings",
+          "practice_document"
+        ],
+        "mute": [
+          "settings",
+          "practice_document"
+        ]
+      },
+      "busy_state": {
+        "speed_slider_enabled": false,
+        "plus_5_button_enabled": true,
+        "preset_50_enabled": true,
+        "part_picker_enabled": true,
+        "zoom_enabled": true,
+        "metadata_button_enabled": true,
+        "tempo_before_after_click": [
+          0.75,
+          0.8
+        ]
+      },
+      "mixer_recreation": {
+        "focused_before": true,
+        "old_slider_alive_after_mute": false,
+        "focused_after": null
+      },
+      "accessible_controls": [
+        {
+          "control": "tempo",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "position",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "master",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "pitch",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "count_in",
+          "accessible_name": "",
+          "tooltip": ""
+        }
+      ],
+      "idle_visible_score": {
+        "seconds": 1.509,
+        "paints": 31,
+        "paints_per_second": 20.5,
+        "paint_total_ms": 160.64,
+        "paint_max_ms": 5.95,
+        "process_cpu_ms": 0.0,
+        "audio_playing": false
+      },
+      "full_score_end": {
+        "canvas": [
+          998,
+          73880
+        ],
+        "scroll_maximum": 73470
+      },
+      "layout_cost": {
+        "164": {
+          "tabs": {
+            "median_ms": 23.523,
+            "max_ms": 23.894
+          },
+          "both": {
+            "median_ms": 32.019,
+            "max_ms": 32.637
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 884.975,
+            "max_ms": 884.975
+          }
+        },
+        "900": {
+          "tabs": {
+            "median_ms": 173.744,
+            "max_ms": 174.893
+          },
+          "both": {
+            "median_ms": 240.314,
+            "max_ms": 241.707
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 5910.795,
+            "max_ms": 5910.795
+          }
+        }
+      },
+      "long_title": {
+        "window_actual": [
+          1040,
+          720
+        ],
+        "minimum_size_hint": [
+          878,
+          579
+        ],
+        "label_width": 655,
+        "text_width": 3212,
+        "word_wrap": false
+      },
+      "sync_geometry": {
+        "frame": [
+          0,
+          0,
+          685,
+          520
+        ],
+        "fits_work_area": false
+      }
+    },
+    "scale-2": {
+      "scale": "2",
+      "platform": "windows",
+      "audio_device_opened": false,
+      "app_module": "D:\\a\\SongLab\\SongLab\\Build\\ui-audit-app\\engine\\songlab\\windows\\app.py",
+      "fixture": {
+        "bars": 164,
+        "parts": 3,
+        "notes": 3936
+      },
+      "document": {
+        "json_bytes": 1632553,
+        "median_ms": 124.15,
+        "max_ms": 126.52
+      },
+      "screen": {
+        "available_logical": [
+          0,
+          0,
+          512,
+          364
+        ],
+        "device_pixel_ratio": 2.0
+      },
+      "geometry": [
+        {
+          "requested": [
+            1280,
+            900
+          ],
+          "actual": [
+            1280,
+            900
+          ],
+          "frame": [
+            8,
+            8,
+            1280,
+            916
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            998,
+            410
+          ],
+          "score_area_fraction": 0.355
+        },
+        {
+          "requested": [
+            1040,
+            720
+          ],
+          "actual": [
+            1040,
+            720
+          ],
+          "frame": [
+            8,
+            8,
+            1040,
+            736
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            758,
+            230
+          ],
+          "score_area_fraction": 0.233
+        },
+        {
+          "requested": [
+            1366,
+            768
+          ],
+          "actual": [
+            1366,
+            768
+          ],
+          "frame": [
+            8,
+            8,
+            1366,
+            784
+          ],
+          "fits_work_area": false,
+          "score_viewport": [
+            0,
+            0,
+            1084,
+            278
+          ],
+          "score_area_fraction": 0.287
+        }
+      ],
+      "seek_track_click": {
+        "signals": {
+          "pressed": 0,
+          "released": 0,
+          "changed": 2
+        },
+        "slider_after_click_ms": 10,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "seek_keyboard": {
+        "slider_after_right_ms": 1,
+        "audio_position_after_tick_s": 0,
+        "slider_after_tick_ms": 0
+      },
+      "settings_roundtrips": {
+        "tempo": [
+          "settings",
+          "practice_document"
+        ],
+        "count_in": [
+          "settings",
+          "practice_document"
+        ],
+        "gain": [
+          "settings",
+          "practice_document"
+        ],
+        "mute": [
+          "settings",
+          "practice_document"
+        ]
+      },
+      "busy_state": {
+        "speed_slider_enabled": false,
+        "plus_5_button_enabled": true,
+        "preset_50_enabled": true,
+        "part_picker_enabled": true,
+        "zoom_enabled": true,
+        "metadata_button_enabled": true,
+        "tempo_before_after_click": [
+          0.75,
+          0.8
+        ]
+      },
+      "mixer_recreation": {
+        "focused_before": true,
+        "old_slider_alive_after_mute": false,
+        "focused_after": null
+      },
+      "accessible_controls": [
+        {
+          "control": "tempo",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "position",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "master",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "pitch",
+          "accessible_name": "",
+          "tooltip": ""
+        },
+        {
+          "control": "count_in",
+          "accessible_name": "",
+          "tooltip": ""
+        }
+      ],
+      "idle_visible_score": {
+        "seconds": 1.506,
+        "paints": 32,
+        "paints_per_second": 21.2,
+        "paint_total_ms": 176.89,
+        "paint_max_ms": 9.05,
+        "process_cpu_ms": 0.0,
+        "audio_playing": false
+      },
+      "full_score_end": {
+        "canvas": [
+          998,
+          73880
+        ],
+        "scroll_maximum": 73470
+      },
+      "layout_cost": {
+        "164": {
+          "tabs": {
+            "median_ms": 23.605,
+            "max_ms": 24.422
+          },
+          "both": {
+            "median_ms": 35.173,
+            "max_ms": 36.015
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 937.673,
+            "max_ms": 937.673
+          }
+        },
+        "900": {
+          "tabs": {
+            "median_ms": 174.329,
+            "max_ms": 176.78
+          },
+          "both": {
+            "median_ms": 249.938,
+            "max_ms": 257.896
+          },
+          "resize_sequence_20_steps": {
+            "median_ms": 6211.842,
+            "max_ms": 6211.842
+          }
+        }
+      },
+      "long_title": {
+        "window_actual": [
+          1040,
+          720
+        ],
+        "minimum_size_hint": [
+          878,
+          579
+        ],
+        "label_width": 655,
+        "text_width": 3212,
+        "word_wrap": false
+      },
+      "sync_geometry": {
+        "frame": [
+          0,
+          0,
+          521,
+          391
+        ],
+        "fits_work_area": false
+      }
+    }
+  }
+}
